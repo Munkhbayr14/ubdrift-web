@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ubdrift-web
 
-## Getting Started
+RC drift машины онлайн дэлгүүр. Next.js (App Router) + Payload CMS 3, Cloudflare Workers (OpenNext) дээр ажиллана.
+Payload-ийн `with-cloudflare-d1` template дээр суурилсан.
 
-First, run the development server:
+| Давхарга | Технологи |
+| --- | --- |
+| Framework | Next.js 16, TypeScript (strict), Tailwind CSS 4 |
+| CMS / Admin | Payload 3 (`/admin`) |
+| Hosting | Cloudflare Workers (Paid) + `@opennextjs/cloudflare` |
+| DB | Cloudflare D1 (`@payloadcms/db-d1-sqlite`) |
+| Media | Cloudflare R2 (`@payloadcms/storage-r2`) |
+
+## Шаардлага
+
+- Node.js `^22.23.5` эсвэл `^24.22.3`
+- pnpm 12
+- Deploy хийхэд: Cloudflare бүртгэл (Workers Paid план — bundle-ийн хэмжээнээс шалтгаалж Free план дээр ажиллахгүй)
+
+## Локалаар ажиллуулах
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
+cp .env.example .env
+# .env доторх PAYLOAD_SECRET-д утга оноо: openssl rand -hex 32
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+<http://localhost:3000/admin> нээгээд эхний admin хэрэглэгчээ үүсгэнэ.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Локал горимд Cloudflare-т холбогдохгүй. Wrangler (`getPlatformProxy`) D1 болон R2-ийг `.wrangler/state/` дотор эмуляц хийнэ.
+Upload хийсэн файл `.wrangler/state/v3/r2/`-д хадгалагдана. Локал өгөгдлийг бүхэлд нь арилгах бол `.wrangler/`-ийг устга.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Dev горимд Payload DB schema-г автоматаар push хийнэ (migration шаардахгүй).
 
-## Learn More
+## Script-ууд
 
-To learn more about Next.js, take a look at the following resources:
+| Команд | Үүрэг |
+| --- | --- |
+| `pnpm dev` | Хөгжүүлэлтийн сервер (локал D1/R2 эмуляцтай) |
+| `pnpm build` | Next.js production build (локал эмуляц ашиглана, Cloudflare руу холбогдохгүй) |
+| `pnpm typecheck` | `tsc --noEmit` |
+| `pnpm lint` | ESLint |
+| `pnpm migrate` | Migration-уудыг **локал** D1 дээр ажиллуулна |
+| `pnpm migrate:create <нэр>` | Config-ийн өөрчлөлтөөс шинэ migration үүсгэнэ (`src/migrations/`) |
+| `pnpm migrate:status` | Локал D1 дээрх migration-ийн төлөв |
+| `pnpm run deploy` | Remote D1 migration + app build + Workers руу deploy |
+| `pnpm run deploy:database` | Зөвхөн remote D1 дээр migration ажиллуулна |
+| `pnpm run deploy:app` | Зөвхөн OpenNext build + deploy |
+| `pnpm preview` | OpenNext build-ийг локал `workerd` дээр ажиллуулж үзнэ |
+| `pnpm generate:types` | `cloudflare-env.d.ts` болон `src/payload-types.ts`-ийг дахин үүсгэнэ |
+| `pnpm generate:importmap` | Admin-ийн import map-ийг дахин үүсгэнэ (admin компонент нэмсний дараа) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+> `pnpm deploy` бол pnpm-ийн өөрийн команд тул deploy хийхдээ заавал `pnpm run deploy` гэж бич.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Cloudflare binding-ууд (`wrangler.jsonc`)
 
-## Deploy on Vercel
+| Binding | Төрөл | Нөөцийн нэр | Хэрэглээ |
+| --- | --- | --- | --- |
+| `D1` | D1 database | `ubdrift-web` | Payload-ийн бүх өгөгдөл. `src/payload.config.ts` → `sqliteD1Adapter({ binding: cloudflare.env.D1 })` |
+| `R2` | R2 bucket | `ubdrift-media` | `media` collection-ийн файлууд. `src/payload.config.ts` → `r2Storage({ bucket: cloudflare.env.R2 })` |
+| `ASSETS` | Static assets | `.open-next/assets` | OpenNext-ийн статик файлууд |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Binding-ийн **нэрийг** (`D1`, `R2`) код ашигладаг тул солихгүй. Нөөцийн нэр (`database_name`, `bucket_name`) болон
+`database_id`-г өөрийн Cloudflare бүртгэлийн утгаар солино. `cloudflare-env.d.ts` нь `pnpm generate:types:cloudflare`-аар үүсдэг.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Staging орчин хэрэгтэй бол `wrangler.jsonc` доторх `env.staging` жишээг нээгээд `CLOUDFLARE_ENV=staging pnpm run deploy`.
+
+## Media ба upload
+
+- Workers дээр `sharp` ажилладаггүй тул Payload-д `sharp` тохируулаагүй; `media` collection-д `crop`, `focalPoint`, `imageSizes` ашиглахгүй.
+- Бүх media R2 руу орно (`disableLocalStorage` plugin-оор автоматаар тохирно).
+- `clientUploads: true`: admin-аас upload хийхэд файл сервер рүү нэг том request болж очихгүй. Браузер файлыг 5MB-ийн
+  хэсгүүдэд хувааж `/api/storage-r2-multi-part-upload` endpoint-оор R2 multipart upload хийнэ. Иймээс том видео Workers-ийн
+  request body хязгаарт (100MB) тээглэхгүй. Хэсэг бүр Worker-ээр дамжина (presigned URL биш), нэмэлт R2 API key, CORS хэрэггүй.
+- Файл `/api/media/file/<filename>` замаар Payload-ээр дамжин уншигдана.
+
+## Орчны хувьсагч, нууц утга
+
+`.env.example`-д бүх хувьсагчийн нэр бий. Локалд `.env` ашиглана (git-д орохгүй).
+Production дээр нууц утгыг **зөвхөн** `wrangler secret`-ээр оруулна:
+
+```bash
+pnpm wrangler secret put PAYLOAD_SECRET
+pnpm wrangler secret put QPAY_USERNAME
+pnpm wrangler secret put QPAY_PASSWORD
+# ... бусад QPAY_* (QPay интеграцийн фаз дээр хэрэглэгдэнэ)
+```
+
+## D1 migration
+
+Payload collection/field өөрчлөх бүрт:
+
+```bash
+pnpm migrate:create <товч_нэр>   # src/migrations/ дотор .ts + .json үүснэ
+```
+
+Үүссэн SQL-ийг review хийгээд commit хийнэ. Migration-ийг **deploy-оос өмнө remote дээр** ажиллуулна
+(`pnpm run deploy` үүнийг эхэлж хийдэг):
+
+```bash
+pnpm run deploy:database
+```
+
+Энэ нь `NODE_ENV=production` горимд `payload migrate`-ийг remote D1 binding-аар ажиллуулж, дараа нь `PRAGMA optimize` хийнэ.
+
+Локал DB дээр migration шалгах бол цэвэр төлвөөс эхэл: `.wrangler/`-ийг устгаад `pnpm migrate`.
+Dev горимын schema push болон migration-ийг нэг локал DB дээр холих үед Payload анхааруулга асуудаг.
+
+## Deploy
+
+Анх удаа:
+
+```bash
+pnpm wrangler login
+pnpm wrangler d1 create ubdrift-web          # гарсан database_id-г wrangler.jsonc-д тавь
+pnpm wrangler r2 bucket create ubdrift-media
+pnpm wrangler secret put PAYLOAD_SECRET
+pnpm run deploy
+```
+
+Дараагийн удаа: `pnpm run deploy` (migration → build → deploy).
+
+## Бүтэц
+
+```
+src/
+  app/
+    (frontend)/   # дэлгүүрийн хуудсууд
+    (payload)/    # Payload admin болон API (template-ийнх, гараар засахгүй)
+  collections/    # Payload collections
+  migrations/     # D1 migration-ууд (payload migrate:create)
+  payload.config.ts
+```
