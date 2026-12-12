@@ -71,6 +71,13 @@ describe('cartReducer', () => {
       { productId: 2, qty: 1 },
     ])
   })
+
+  it('clear: бүгдийг хоосолно, хоосон бол ижил state', () => {
+    const state = withItems([{ productId: 1, qty: 2 }])
+    expect(cartReducer(state, { type: 'clear' }).items).toEqual([])
+    const empty = withItems([])
+    expect(cartReducer(empty, { type: 'clear' })).toBe(empty)
+  })
 })
 
 describe('remainingQty, cartCount', () => {

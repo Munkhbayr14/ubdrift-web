@@ -22,6 +22,7 @@ export type CartAction =
   | { type: 'add'; productId: number; qty: number; max: number }
   | { type: 'setQty'; productId: number; qty: number; max: number }
   | { type: 'remove'; productId: number }
+  | { type: 'clear' }
 
 export const initialCartState: CartState = { items: [], hydrated: false }
 
@@ -65,6 +66,9 @@ export function cartReducer(state: CartState, action: CartAction): CartState {
         ...state,
         items: state.items.filter((item) => item.productId !== action.productId),
       }
+
+    case 'clear':
+      return state.items.length === 0 ? state : { ...state, items: [] }
   }
 }
 

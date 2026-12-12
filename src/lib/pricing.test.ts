@@ -4,8 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { activeNowWhere } from '@/fields/activeWindow'
 
 import {
+  calculateOrderTotal,
   getActiveDiscounts,
+  resolveDeliveryFee,
   resolveProductPrice,
+  type DeliverySettings,
   type PricingDiscount,
   type PricingProduct,
 } from './pricing'
@@ -173,5 +176,76 @@ describe('activeNowWhere', () => {
         },
       ],
     })
+  })
+})
+
+describe('resolveDeliveryFee', () => {
+  const flat: DeliverySettings = {
+    mode: 'flat',
+    flatFee: 10_000,
+    countrysideFee: 25_000,
+    freeShippingThreshold: 1_000_000,
+  }
+  const perDistrict: DeliverySettings = {
+    mode: 'per_district',
+    districtFees: [
+      { district: 'bayangol', fee: 8_000 },
+      { district: 'nalaikh', fee: 20_000 },
+    ],
+    countrysideFee: 25_000,
+    freeShippingThreshold: null,
+  }
+
+  it('очиж авах үнэгүй', () => {
+    expect(resolveDeliveryFee(flat, 'pickup', null, 100)).toEqual({ fee: 0, waived: false })
+  })
+
+  it('УБ нэг дүн: дүүрэг сонгосон үед', () => {
+    expect(resolveDeliveryFee(flat, 'ub_delivery', 'sukhbaatar', 100)).toEqual({
+      fee: 10_000,
+      waived: false,
+    })
+  })
+
+  it('УБ хүргэлтэд дүүрэг сонгоогүй бол null', () => {
+    expect(resolveDeliveryFee(flat, 'ub_delivery', null, 100)).toBeNull()
+  })
+
+  it('дүүрэг бүрээр: жагсаалтад байгаа дүүрэг', () => {
+    expect(resolveDeliveryFee(perDistrict, 'ub_delivery', 'nalaikh', 100)?.fee).toBe(20_000)
+  })
+
+  it('дүүрэг бүрээр: жагсаалтад байхгүй дүүрэгт хүргэхгүй (null)', () => {
+    expect(resolveDeliveryFee(perDistrict, 'ub_delivery', 'baganuur', 100)).toBeNull()
+  })
+
+  it('орон нутаг', () => {
+    expect(resolveDeliveryFee(perDistrict, 'countryside', null, 100)?.fee).toBe(25_000)
+  })
+
+  it('босго ≤ барааны дүн бол хүргэлт үнэгүй (УБ, орон нутаг)', () => {
+    expect(resolveDeliveryFee(flat, 'ub_delivery', 'bayangol', 1_000_000)).toEqual({
+      fee: 0,
+      waived: true,
+    })
+    expect(resolveDeliveryFee(flat, 'countryside', null, 1_200_000)).toEqual({
+      fee: 0,
+      waived: true,
+    })
+    expect(resolveDeliveryFee(flat, 'ub_delivery', 'bayangol', 999_999)?.fee).toBe(10_000)
+  })
+
+  it('тохиргоо хоосон бол 0', () => {
+    expect(resolveDeliveryFee(null, 'countryside', null, 100)).toEqual({ fee: 0, waived: false })
+    expect(resolveDeliveryFee(undefined, 'ub_delivery', 'bayangol', 100)).toEqual({
+      fee: 0,
+      waived: false,
+    })
+  })
+})
+
+describe('calculateOrderTotal', () => {
+  it('барааны дүн + хүргэлт', () => {
+    expect(calculateOrderTotal(1_062_500, 10_000)).toBe(1_072_500)
   })
 })

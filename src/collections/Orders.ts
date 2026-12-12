@@ -3,7 +3,9 @@ import type { CollectionBeforeValidateHook, CollectionConfig, Field } from 'payl
 import { isAdmin, isAdminField, nobody, nobodyField } from '@/access'
 import { integerField } from '@/fields/integer'
 import { UB_DISTRICTS } from '@/lib/districts'
+import { generateOrderNumber } from '@/lib/orders/number'
 import { isValidPhone } from '@/lib/phone'
+import { DELIVERY_METHODS } from '@/lib/pricing'
 
 export const ORDER_STATUSES = [
   { label: 'Төлбөр хүлээгдэж буй', value: 'pending_payment' },
@@ -25,20 +27,6 @@ function locked<T extends Field>(field: T): T {
     access: { ...('access' in field ? field.access : {}), update: nobodyField },
     admin: { ...field.admin, readOnly: true },
   } as T
-}
-
-/** YYMMDD-NNNNN (огноо Asia/Ulaanbaatar). Давхцвал unique index алдаа өгнө. */
-function generateOrderNumber(now: Date): string {
-  const date = new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ulaanbaatar',
-    year: '2-digit',
-    month: '2-digit',
-    day: '2-digit',
-  })
-    .format(now)
-    .replaceAll('-', '')
-  const random = crypto.getRandomValues(new Uint32Array(1))[0] % 100000
-  return `${date}-${String(random).padStart(5, '0')}`
 }
 
 const assignOrderNumber: CollectionBeforeValidateHook = ({ data, operation }) => {
@@ -164,11 +152,7 @@ export const Orders: CollectionConfig = {
       label: 'Хүргэлтийн төрөл',
       type: 'select',
       required: true,
-      options: [
-        { label: 'Улаанбаатар хүргэлт', value: 'ub_delivery' },
-        { label: 'Орон нутаг', value: 'countryside' },
-        { label: 'Очиж авах', value: 'pickup' },
-      ],
+      options: [...DELIVERY_METHODS],
     }),
     locked({
       name: 'qpayInvoiceId',
@@ -176,6 +160,16 @@ export const Orders: CollectionConfig = {
       type: 'text',
       index: true,
       admin: { position: 'sidebar' },
+    }),
+    locked({
+      name: 'qpayInvoice',
+      label: 'QPay нэхэмжлэх',
+      type: 'json',
+      access: { read: isAdminField },
+      admin: {
+        hidden: true,
+        description: 'Төлбөрийн хуудсанд: QR, банкны deeplink, хугацаа (lib/orders/invoice.ts)',
+      },
     }),
     locked({
       name: 'paidAt',

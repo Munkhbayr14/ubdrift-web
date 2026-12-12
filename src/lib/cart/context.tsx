@@ -38,6 +38,8 @@ type CartContextValue = {
   add: (productId: number, qty: number, stock: number, options?: AddOptions) => void
   setQty: (productId: number, qty: number, stock: number) => void
   remove: (productId: number) => void
+  /** Төлбөр амжилттай болсны дараа сагсыг хоосолно */
+  clear: () => void
 
   quote: CartQuote | null
   quoteStatus: QuoteStatus
@@ -218,6 +220,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setStickyWarnings([])
   }, [])
 
+  const clear = useCallback(() => {
+    dispatch({ type: 'clear' })
+    setStickyWarnings([])
+  }, [])
+
   const watchQuote = useCallback(() => {
     setWatchers((n) => n + 1)
     return () => setWatchers((n) => n - 1)
@@ -250,6 +257,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         add,
         setQty,
         remove,
+        clear,
         quote,
         quoteStatus,
         quoteFresh,

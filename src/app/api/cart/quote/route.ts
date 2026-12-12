@@ -1,8 +1,8 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { buildQuote, parseQuoteRequest } from '@/lib/cart/quote'
-import { getActiveDiscounts } from '@/lib/pricing'
+import { loadCartQuote } from '@/lib/cart/load-quote'
+import { parseQuoteRequest } from '@/lib/cart/quote'
 
 /**
  * POST /api/cart/quote — сагсны үнийн санал.
@@ -20,37 +20,6 @@ export async function POST(request: Request) {
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 })
 
   const payload = await getPayload({ config })
-  const ids = parsed.items.map((item) => item.productId)
-
-  const [products, discounts, settings] = await Promise.all([
-    ids.length > 0
-      ? payload
-          .find({
-            collection: 'products',
-            where: { and: [{ id: { in: ids } }, { status: { equals: 'published' } }] },
-            depth: 1,
-            pagination: false,
-            select: {
-              title: true,
-              slug: true,
-              scale: true,
-              price: true,
-              stock: true,
-              category: true,
-              images: true,
-            },
-          })
-          .then((result) => result.docs)
-      : [],
-    getActiveDiscounts(payload),
-    payload.findGlobal({ slug: 'site-settings', depth: 0 }),
-  ])
-
-  const quote = buildQuote(
-    parsed.items,
-    products,
-    discounts,
-    settings.delivery?.freeShippingThreshold ?? null,
-  )
+  const { quote } = await loadCartQuote(payload, parsed.items)
   return Response.json(quote, { headers: { 'Cache-Control': 'no-store' } })
 }

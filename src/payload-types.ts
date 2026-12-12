@@ -315,6 +315,18 @@ export interface Order {
   };
   deliveryMethod: 'ub_delivery' | 'countryside' | 'pickup';
   qpayInvoiceId?: string | null;
+  /**
+   * Төлбөрийн хуудсанд: QR, банкны deeplink, хугацаа (lib/orders/invoice.ts)
+   */
+  qpayInvoice?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   paidAt?: string | null;
   paymentRaw?:
     | {
@@ -613,6 +625,7 @@ export interface OrdersSelect<T extends boolean = true> {
       };
   deliveryMethod?: T;
   qpayInvoiceId?: T;
+  qpayInvoice?: T;
   paidAt?: T;
   paymentRaw?: T;
   updatedAt?: T;

@@ -1,7 +1,7 @@
 import type { Payload } from 'payload'
 
 import { activeNowWhere } from '@/fields/activeWindow'
-import type { Discount, Product } from '@/payload-types'
+import type { Discount, Product, SiteSetting } from '@/payload-types'
 
 import { formatMoney } from './format'
 
@@ -104,4 +104,67 @@ export function resolveProductPrice(
     discountAmount: best.amount,
     discountLabel: labelFor(best.discount, best.amount),
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Хүргэлт ба захиалгын нийт дүн                                       */
+/* ------------------------------------------------------------------ */
+
+export const DELIVERY_METHODS = [
+  { label: 'Улаанбаатар хүргэлт', value: 'ub_delivery' },
+  { label: 'Орон нутаг', value: 'countryside' },
+  { label: 'Очиж авах', value: 'pickup' },
+] as const
+
+export type DeliveryMethod = (typeof DELIVERY_METHODS)[number]['value']
+
+export type DeliverySettings = SiteSetting['delivery'] | null | undefined
+
+export type DeliveryFee = {
+  fee: number
+  /** Үнэгүй хүргэлтийн босгыг давсан тул 0 болсон эсэх */
+  waived: boolean
+}
+
+/** Босго тооцохоос өмнөх үндсэн төлбөр. null = энэ хаяг руу хүргэхгүй / тодорхойгүй. */
+function baseDeliveryFee(
+  settings: DeliverySettings,
+  method: DeliveryMethod,
+  district: string | null | undefined,
+): number | null {
+  switch (method) {
+    case 'pickup':
+      return 0
+    case 'countryside':
+      return settings?.countrysideFee ?? 0
+    case 'ub_delivery': {
+      if (!district) return null
+      if (settings?.mode !== 'per_district') return settings?.flatFee ?? 0
+      const row = settings.districtFees?.find((entry) => entry.district === district)
+      return row ? row.fee : null
+    }
+  }
+}
+
+/**
+ * Хүргэлтийн төлбөр (SiteSettings → Хүргэлт).
+ * Барааны дүн (хямдралын дараа) босгоос их буюу тэнцүү бол хүргэлт үнэгүй (очиж авахаас бусад).
+ * @returns null — УБ хүргэлтэд дүүрэг сонгоогүй, эсвэл тухайн дүүрэгт хүргэлт хийхгүй
+ */
+export function resolveDeliveryFee(
+  settings: DeliverySettings,
+  method: DeliveryMethod,
+  district: string | null | undefined,
+  subtotal: number,
+): DeliveryFee | null {
+  const base = baseDeliveryFee(settings, method, district)
+  if (base === null) return null
+  const threshold = settings?.freeShippingThreshold
+  if (base > 0 && threshold && subtotal >= threshold) return { fee: 0, waived: true }
+  return { fee: Math.max(0, Math.round(base)), waived: false }
+}
+
+/** Захиалгын нийт төлөх дүн = барааны дүн (хямдралын дараа) + хүргэлт */
+export function calculateOrderTotal(subtotal: number, deliveryFee: number): number {
+  return subtotal + deliveryFee
 }
