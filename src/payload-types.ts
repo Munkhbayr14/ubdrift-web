@@ -67,8 +67,14 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    products: Product;
+    categories: Category;
+    discounts: Discount;
+    orders: Order;
+    banners: Banner;
+    testimonials: Testimonial;
     media: Media;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,8 +82,14 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    discounts: DiscountsSelect<false> | DiscountsSelect<true>;
+    orders: OrdersSelect<false> | OrdersSelect<true>;
+    banners: BannersSelect<false> | BannersSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -87,8 +99,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -119,10 +135,264 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: number;
+  title: string;
+  /**
+   * Хоосон үлдээвэл нэрээс автоматаар үүснэ. Жишээ: toyota-ae86
+   */
+  slug: string;
+  status: 'draft' | 'published';
+  isFeatured?: boolean | null;
+  isNew?: boolean | null;
+  sku: string;
+  category: number | Category;
+  scale: '1:8' | '1:10' | '1:12' | '1:14' | '1:16' | '1:18' | '1:24' | '1:28' | '1:43';
+  /**
+   * Бүхэл төгрөгөөр, хямдралгүй үнэ
+   */
+  price: number;
+  stock: number;
+  /**
+   * Эхний зураг нүүр зураг болно. Чирж дарааллыг өөрчилнө.
+   */
+  images: (number | Media)[];
+  video?: (number | null) | Media;
+  shortDescription?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Жишээ: Хөтлөгч — RWD, Хурд — 25 км/ц, Батерей — 7.4V 1500mAh, Цэнэглэх хугацаа, Ажиллах хугацаа, Гироскоп, Нас
+   */
+  specs?:
+    | {
+        label: string;
+        value: string;
+        id?: string | null;
+      }[]
+    | null;
+  inBox?:
+    | {
+        item: string;
+        id?: string | null;
+      }[]
+    | null;
+  relatedProducts?: (number | Product)[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * Хоосон үлдээвэл нэрээс автоматаар үүснэ. Жишээ: toyota-ae86
+   */
+  slug: string;
+  description?: string | null;
+  image?: (number | null) | Media;
+  /**
+   * Бага тоо түрүүнд харагдана
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media".
+ */
+export interface Media {
+  id: number;
+  /**
+   * Зургийг харж чадахгүй хүнд зориулсан товч тайлбар
+   */
+  alt: string;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discounts".
+ */
+export interface Discount {
+  id: number;
+  name: string;
+  type: 'percent' | 'fixed';
+  /**
+   * Хувь бол 1–100, тогтмол бол нэг ширхэгт хасах ₮
+   */
+  value: number;
+  appliesTo: 'all' | 'categories' | 'products';
+  categories?: (number | Category)[] | null;
+  products?: (number | Product)[] | null;
+  showBadge?: boolean | null;
+  isActive?: boolean | null;
+  /**
+   * Хоосон бол шууд эхэлнэ
+   */
+  startsAt?: string | null;
+  /**
+   * Хоосон бол хугацаагүй
+   */
+  endsAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  orderNumber: string;
+  status: 'pending_payment' | 'paid' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
+  /**
+   * Зөвхөн admin харна
+   */
+  adminNote?: string | null;
+  /**
+   * Захиалга үүсэх үеийн хуулбар (snapshot)
+   */
+  items: {
+    productId: number;
+    title: string;
+    scale?: string | null;
+    unitPrice: number;
+    discountedUnitPrice: number;
+    qty: number;
+    image?: string | null;
+    id?: string | null;
+  }[];
+  subtotal: number;
+  discountTotal: number;
+  deliveryFee: number;
+  total: number;
+  customer: {
+    name: string;
+    phone: string;
+    district?:
+      | (
+          | 'baganuur'
+          | 'bagakhangai'
+          | 'bayangol'
+          | 'bayanzurkh'
+          | 'nalaikh'
+          | 'songinokhairkhan'
+          | 'sukhbaatar'
+          | 'khan-uul'
+          | 'chingeltei'
+        )
+      | null;
+    address?: string | null;
+    note?: string | null;
+  };
+  deliveryMethod: 'ub_delivery' | 'countryside' | 'pickup';
+  qpayInvoiceId?: string | null;
+  paidAt?: string | null;
+  paymentRaw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners".
+ */
+export interface Banner {
+  id: number;
+  type: 'image' | 'video';
+  media: number | Media;
+  /**
+   * Хоосон бол desktop медиа ашиглагдана
+   */
+  mobileMedia?: (number | null) | Media;
+  /**
+   * Видео ачаалагдах хүртэл харагдах зураг
+   */
+  poster?: (number | null) | Media;
+  heading: string;
+  subheading?: string | null;
+  ctaLabel?: string | null;
+  /**
+   * Жишээ: /products/toyota-ae86 эсвэл https://...
+   */
+  ctaLink?: string | null;
+  /**
+   * Бага тоо түрүүнд харагдана
+   */
+  order?: number | null;
+  isActive?: boolean | null;
+  /**
+   * Хоосон бол шууд эхэлнэ
+   */
+  startsAt?: string | null;
+  /**
+   * Хоосон бол хугацаагүй
+   */
+  endsAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: number;
+  name: string;
+  text: string;
+  rating: number;
+  avatar?: (number | null) | Media;
+  product?: (number | null) | Product;
+  showOnHome?: boolean | null;
+  /**
+   * Бага тоо түрүүнд харагдана
+   */
+  order?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  name?: string | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -142,24 +412,6 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "media".
- */
-export interface Media {
-  id: number;
-  alt: string;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -186,12 +438,36 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'products';
+        value: number | Product;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: number | Category;
+      } | null)
+    | ({
+        relationTo: 'discounts';
+        value: number | Discount;
+      } | null)
+    | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
+        relationTo: 'banners';
+        value: number | Banner;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: number | Testimonial;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -237,26 +513,145 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "products_select".
  */
-export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+export interface ProductsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  status?: T;
+  isFeatured?: T;
+  isNew?: T;
+  sku?: T;
+  category?: T;
+  scale?: T;
+  price?: T;
+  stock?: T;
+  images?: T;
+  video?: T;
+  shortDescription?: T;
+  description?: T;
+  specs?:
     | T
     | {
+        label?: T;
+        value?: T;
         id?: T;
-        createdAt?: T;
-        expiresAt?: T;
       };
+  inBox?:
+    | T
+    | {
+        item?: T;
+        id?: T;
+      };
+  relatedProducts?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  image?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "discounts_select".
+ */
+export interface DiscountsSelect<T extends boolean = true> {
+  name?: T;
+  type?: T;
+  value?: T;
+  appliesTo?: T;
+  categories?: T;
+  products?: T;
+  showBadge?: T;
+  isActive?: T;
+  startsAt?: T;
+  endsAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  status?: T;
+  adminNote?: T;
+  items?:
+    | T
+    | {
+        productId?: T;
+        title?: T;
+        scale?: T;
+        unitPrice?: T;
+        discountedUnitPrice?: T;
+        qty?: T;
+        image?: T;
+        id?: T;
+      };
+  subtotal?: T;
+  discountTotal?: T;
+  deliveryFee?: T;
+  total?: T;
+  customer?:
+    | T
+    | {
+        name?: T;
+        phone?: T;
+        district?: T;
+        address?: T;
+        note?: T;
+      };
+  deliveryMethod?: T;
+  qpayInvoiceId?: T;
+  paidAt?: T;
+  paymentRaw?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "banners_select".
+ */
+export interface BannersSelect<T extends boolean = true> {
+  type?: T;
+  media?: T;
+  mobileMedia?: T;
+  poster?: T;
+  heading?: T;
+  subheading?: T;
+  ctaLabel?: T;
+  ctaLink?: T;
+  order?: T;
+  isActive?: T;
+  startsAt?: T;
+  endsAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  name?: T;
+  text?: T;
+  rating?: T;
+  avatar?: T;
+  product?: T;
+  showOnHome?: T;
+  order?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -274,6 +669,30 @@ export interface MediaSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -314,6 +733,99 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  shopName: string;
+  logo?: (number | null) | Media;
+  phone?: string | null;
+  address?: string | null;
+  socialLinks?:
+    | {
+        platform: 'facebook' | 'instagram' | 'tiktok' | 'youtube';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  announcementBar?: {
+    isActive?: boolean | null;
+    text?: string | null;
+  };
+  delivery: {
+    mode: 'flat' | 'per_district';
+    flatFee?: number | null;
+    /**
+     * Жагсаалтад байхгүй дүүрэгт хүргэлт хийхгүй гэж үзнэ
+     */
+    districtFees?:
+      | {
+          district:
+            | 'baganuur'
+            | 'bagakhangai'
+            | 'bayangol'
+            | 'bayanzurkh'
+            | 'nalaikh'
+            | 'songinokhairkhan'
+            | 'sukhbaatar'
+            | 'khan-uul'
+            | 'chingeltei';
+          fee: number;
+          id?: string | null;
+        }[]
+      | null;
+    countrysideFee?: number | null;
+    /**
+     * Сагсны дүн үүнээс их буюу тэнцүү бол хүргэлт үнэгүй. Хоосон бол хэрэглэхгүй.
+     */
+    freeShippingThreshold?: number | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  shopName?: T;
+  logo?: T;
+  phone?: T;
+  address?: T;
+  socialLinks?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  announcementBar?:
+    | T
+    | {
+        isActive?: T;
+        text?: T;
+      };
+  delivery?:
+    | T
+    | {
+        mode?: T;
+        flatFee?: T;
+        districtFees?:
+          | T
+          | {
+              district?: T;
+              fee?: T;
+              id?: T;
+            };
+        countrysideFee?: T;
+        freeShippingThreshold?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,0 +1,73 @@
+import type { Access, CollectionConfig } from 'payload'
+
+import { isAdmin } from '@/access'
+import { integerField } from '@/fields/integer'
+
+/** Нийтэд зөвхөн нүүр хуудсанд харуулахаар сонгосон сэтгэгдэл. */
+const readShownOrAdmin: Access = ({ req }) => (req.user ? true : { showOnHome: { equals: true } })
+
+export const Testimonials: CollectionConfig = {
+  slug: 'testimonials',
+  labels: { singular: 'Сэтгэгдэл', plural: 'Сэтгэгдлүүд' },
+  admin: {
+    group: 'Агуулга',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'rating', 'product', 'showOnHome', 'order'],
+  },
+  defaultSort: 'order',
+  access: {
+    read: readShownOrAdmin,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
+  },
+  fields: [
+    {
+      name: 'name',
+      label: 'Нэр',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'text',
+      label: 'Сэтгэгдэл',
+      type: 'textarea',
+      required: true,
+    },
+    integerField({
+      name: 'rating',
+      label: 'Үнэлгээ (1–5)',
+      required: true,
+      min: 1,
+      max: 5,
+      defaultValue: 5,
+    }),
+    {
+      name: 'avatar',
+      label: 'Зураг',
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { mimeType: { contains: 'image' } },
+    },
+    {
+      name: 'product',
+      label: 'Машин',
+      type: 'relationship',
+      relationTo: 'products',
+    },
+    {
+      name: 'showOnHome',
+      label: 'Нүүр хуудсанд харуулах',
+      type: 'checkbox',
+      defaultValue: false,
+      index: true,
+      admin: { position: 'sidebar' },
+    },
+    integerField({
+      name: 'order',
+      label: 'Дараалал',
+      defaultValue: 0,
+      admin: { position: 'sidebar', description: 'Бага тоо түрүүнд харагдана' },
+    }),
+  ],
+}

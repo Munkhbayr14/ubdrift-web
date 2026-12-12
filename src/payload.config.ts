@@ -8,8 +8,15 @@ import { CloudflareContext, getCloudflareContext } from '@opennextjs/cloudflare'
 import { GetPlatformProxyOptions } from 'wrangler'
 import { r2Storage } from '@payloadcms/storage-r2'
 
-import { Users } from './collections/Users'
+import { Banners } from './collections/Banners'
+import { Categories } from './collections/Categories'
+import { Discounts } from './collections/Discounts'
 import { Media } from './collections/Media'
+import { Orders } from './collections/Orders'
+import { Products } from './collections/Products'
+import { Testimonials } from './collections/Testimonials'
+import { Users } from './collections/Users'
+import { SiteSettings } from './globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -34,8 +41,7 @@ const isProduction = process.env.NODE_ENV === 'production'
 // жинхэнэ Cloudflare D1/R2 руу бус локал эмуляц руу холбогдоно.
 // `payload migrate` (deploy:database) production горимд remote хэвээр.
 const isNextBuild =
-  process.env.NEXT_PHASE === 'phase-production-build' ||
-  process.env.npm_lifecycle_event === 'build'
+  process.env.NEXT_PHASE === 'phase-production-build' || process.env.npm_lifecycle_event === 'build'
 
 const createLog =
   (level: string, fn: typeof console.log) => (objOrMsg: object | string, msg?: string) => {
@@ -69,7 +75,10 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Products, Categories, Discounts, Orders, Banners, Testimonials, Media, Users],
+  globals: [SiteSettings],
+  // `pnpm seed`: local DB-д жишээ өгөгдөл (src/seed). Script нь зөвхөн CLI-аас import хийгдэнэ.
+  bin: [{ key: 'seed', scriptPath: path.resolve(dirname, 'seed/index.ts') }],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

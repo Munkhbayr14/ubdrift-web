@@ -3,13 +3,13 @@
 RC drift машины онлайн дэлгүүр. Next.js (App Router) + Payload CMS 3, Cloudflare Workers (OpenNext) дээр ажиллана.
 Payload-ийн `with-cloudflare-d1` template дээр суурилсан.
 
-| Давхарга | Технологи |
-| --- | --- |
-| Framework | Next.js 16, TypeScript (strict), Tailwind CSS 4 |
-| CMS / Admin | Payload 3 (`/admin`) |
-| Hosting | Cloudflare Workers (Paid) + `@opennextjs/cloudflare` |
-| DB | Cloudflare D1 (`@payloadcms/db-d1-sqlite`) |
-| Media | Cloudflare R2 (`@payloadcms/storage-r2`) |
+| Давхарга    | Технологи                                            |
+| ----------- | ---------------------------------------------------- |
+| Framework   | Next.js 16, TypeScript (strict), Tailwind CSS 4      |
+| CMS / Admin | Payload 3 (`/admin`)                                 |
+| Hosting     | Cloudflare Workers (Paid) + `@opennextjs/cloudflare` |
+| DB          | Cloudflare D1 (`@payloadcms/db-d1-sqlite`)           |
+| Media       | Cloudflare R2 (`@payloadcms/storage-r2`)             |
 
 ## Шаардлага
 
@@ -35,31 +35,33 @@ Dev горимд Payload DB schema-г автоматаар push хийнэ (migr
 
 ## Script-ууд
 
-| Команд | Үүрэг |
-| --- | --- |
-| `pnpm dev` | Хөгжүүлэлтийн сервер (локал D1/R2 эмуляцтай) |
-| `pnpm build` | Next.js production build (локал эмуляц ашиглана, Cloudflare руу холбогдохгүй) |
-| `pnpm typecheck` | `tsc --noEmit` |
-| `pnpm lint` | ESLint |
-| `pnpm migrate` | Migration-уудыг **локал** D1 дээр ажиллуулна |
-| `pnpm migrate:create <нэр>` | Config-ийн өөрчлөлтөөс шинэ migration үүсгэнэ (`src/migrations/`) |
-| `pnpm migrate:status` | Локал D1 дээрх migration-ийн төлөв |
-| `pnpm run deploy` | Remote D1 migration + app build + Workers руу deploy |
-| `pnpm run deploy:database` | Зөвхөн remote D1 дээр migration ажиллуулна |
-| `pnpm run deploy:app` | Зөвхөн OpenNext build + deploy |
-| `pnpm preview` | OpenNext build-ийг локал `workerd` дээр ажиллуулж үзнэ |
-| `pnpm generate:types` | `cloudflare-env.d.ts` болон `src/payload-types.ts`-ийг дахин үүсгэнэ |
-| `pnpm generate:importmap` | Admin-ийн import map-ийг дахин үүсгэнэ (admin компонент нэмсний дараа) |
+| Команд                      | Үүрэг                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------- |
+| `pnpm dev`                  | Хөгжүүлэлтийн сервер (локал D1/R2 эмуляцтай)                                                  |
+| `pnpm build`                | Next.js production build (локал эмуляц ашиглана, Cloudflare руу холбогдохгүй)                 |
+| `pnpm typecheck`            | `tsc --noEmit`                                                                                |
+| `pnpm lint`                 | ESLint                                                                                        |
+| `pnpm test`                 | Unit тест (vitest), жишээ нь `src/lib/pricing.test.ts`                                        |
+| `pnpm seed`                 | **Локал** DB-д жишээ (mock) өгөгдөл оруулна. Зөвхөн хоосон DB-д ажиллана. Доорх "Seed"-ийг үз |
+| `pnpm migrate`              | Migration-уудыг **локал** D1 дээр ажиллуулна                                                  |
+| `pnpm migrate:create <нэр>` | Config-ийн өөрчлөлтөөс шинэ migration үүсгэнэ (`src/migrations/`)                             |
+| `pnpm migrate:status`       | Локал D1 дээрх migration-ийн төлөв                                                            |
+| `pnpm run deploy`           | Remote D1 migration + app build + Workers руу deploy                                          |
+| `pnpm run deploy:database`  | Зөвхөн remote D1 дээр migration ажиллуулна                                                    |
+| `pnpm run deploy:app`       | Зөвхөн OpenNext build + deploy                                                                |
+| `pnpm preview`              | OpenNext build-ийг локал `workerd` дээр ажиллуулж үзнэ                                        |
+| `pnpm generate:types`       | `cloudflare-env.d.ts` болон `src/payload-types.ts`-ийг дахин үүсгэнэ                          |
+| `pnpm generate:importmap`   | Admin-ийн import map-ийг дахин үүсгэнэ (admin компонент нэмсний дараа)                        |
 
 > `pnpm deploy` бол pnpm-ийн өөрийн команд тул deploy хийхдээ заавал `pnpm run deploy` гэж бич.
 
 ## Cloudflare binding-ууд (`wrangler.jsonc`)
 
-| Binding | Төрөл | Нөөцийн нэр | Хэрэглээ |
-| --- | --- | --- | --- |
-| `D1` | D1 database | `ubdrift-web` | Payload-ийн бүх өгөгдөл. `src/payload.config.ts` → `sqliteD1Adapter({ binding: cloudflare.env.D1 })` |
-| `R2` | R2 bucket | `ubdrift-media` | `media` collection-ийн файлууд. `src/payload.config.ts` → `r2Storage({ bucket: cloudflare.env.R2 })` |
-| `ASSETS` | Static assets | `.open-next/assets` | OpenNext-ийн статик файлууд |
+| Binding  | Төрөл         | Нөөцийн нэр         | Хэрэглээ                                                                                             |
+| -------- | ------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `D1`     | D1 database   | `ubdrift-web`       | Payload-ийн бүх өгөгдөл. `src/payload.config.ts` → `sqliteD1Adapter({ binding: cloudflare.env.D1 })` |
+| `R2`     | R2 bucket     | `ubdrift-media`     | `media` collection-ийн файлууд. `src/payload.config.ts` → `r2Storage({ bucket: cloudflare.env.R2 })` |
+| `ASSETS` | Static assets | `.open-next/assets` | OpenNext-ийн статик файлууд                                                                          |
 
 Binding-ийн **нэрийг** (`D1`, `R2`) код ашигладаг тул солихгүй. Нөөцийн нэр (`database_name`, `bucket_name`) болон
 `database_id`-г өөрийн Cloudflare бүртгэлийн утгаар солино. `cloudflare-env.d.ts` нь `pnpm generate:types:cloudflare`-аар үүсдэг.
@@ -86,6 +88,15 @@ pnpm wrangler secret put QPAY_USERNAME
 pnpm wrangler secret put QPAY_PASSWORD
 # ... бусад QPAY_* (QPay интеграцийн фаз дээр хэрэглэгдэнэ)
 ```
+
+## Seed (жишээ өгөгдөл)
+
+`pnpm seed` нь `src/seed/`-ийн зохиомол өгөгдлийг оруулна: 3 ангилал, 8 машин (SKU нь `SEED-` угтвартай), 1 хямдрал, баннер, 4 сэтгэгдэл. Зургууд нь код дээр үүсгэсэн placeholder PNG.
+
+- Ангилал, машин, хямдрал, баннер, сэтгэгдлийн аль нэг нь хоосон биш бол юу ч хийлгүй зогсоно.
+- Видео баннер нь `seed-assets/banner.mp4` байгаа үед л үүснэ (файлыг өөрөө тавина).
+- Дахин seed хийх бол цэвэр DB-ээс эхэл: `.wrangler/`-ийг устгаад `pnpm migrate && pnpm seed`. Ингэвэл admin хэрэглэгч ч устана.
+- `pnpm dev` ажиллаж байх үед `.wrangler/`-ийг бүү устга.
 
 ## D1 migration
 

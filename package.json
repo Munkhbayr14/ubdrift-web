@@ -23,7 +23,9 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview --env=$CLOUDFLARE_ENV",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "seed": "cross-env NODE_OPTIONS=--no-deprecation payload seed"
   },
   "dependencies": {
     "@opennextjs/cloudflare": "1.20.1",
@@ -49,6 +51,7 @@
     "prettier": "^3.4.2",
     "tailwindcss": "4.3.3",
     "typescript": "5.7.3",
+    "vitest": "5.1.2",
     "wrangler": "~4.116.0"
   },
   "engines": {

@@ -1,0 +1,61 @@
+import type { Field, Where } from 'payload'
+
+const dateTimeAdmin = {
+  date: {
+    pickerAppearance: 'dayAndTime',
+    displayFormat: 'yyyy.MM.dd HH:mm',
+    timeFormat: 'HH:mm',
+  },
+} as const
+
+/** isActive + startsAt/endsAt. Огноо хоосон бол тэр талдаа хязгааргүй. */
+export const activeWindowFields: Field[] = [
+  {
+    name: 'isActive',
+    label: 'Идэвхтэй',
+    type: 'checkbox',
+    defaultValue: true,
+    admin: { position: 'sidebar' },
+  },
+  {
+    name: 'startsAt',
+    label: 'Эхлэх огноо',
+    type: 'date',
+    admin: {
+      ...dateTimeAdmin,
+      position: 'sidebar',
+      description: 'Хоосон бол шууд эхэлнэ',
+    },
+  },
+  {
+    name: 'endsAt',
+    label: 'Дуусах огноо',
+    type: 'date',
+    admin: {
+      ...dateTimeAdmin,
+      position: 'sidebar',
+      description: 'Хоосон бол хугацаагүй',
+    },
+    validate: (
+      value: Date | string | null | undefined,
+      { siblingData }: { siblingData: Partial<{ startsAt: string | null }> },
+    ) => {
+      if (value && siblingData?.startsAt && new Date(value) <= new Date(siblingData.startsAt)) {
+        return 'Дуусах огноо эхлэх огнооноос хойш байх ёстой'
+      }
+      return true
+    },
+  },
+]
+
+/** `now` мөчид идэвхтэй бичлэгүүдийн query (access болон local API-д). */
+export function activeNowWhere(now: Date = new Date()): Where {
+  const iso = now.toISOString()
+  return {
+    and: [
+      { isActive: { equals: true } },
+      { or: [{ startsAt: { exists: false } }, { startsAt: { less_than_equal: iso } }] },
+      { or: [{ endsAt: { exists: false } }, { endsAt: { greater_than_equal: iso } }] },
+    ],
+  }
+}
