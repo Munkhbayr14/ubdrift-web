@@ -348,7 +348,7 @@ export interface Banner {
   subheading?: string | null;
   ctaLabel?: string | null;
   /**
-   * Жишээ: /products/toyota-ae86 эсвэл https://...
+   * Жишээ: /cars/toyota-ae86 эсвэл https://...
    */
   ctaLink?: string | null;
   /**

@@ -90,7 +90,7 @@ export const Banners: CollectionConfig = {
           name: 'ctaLink',
           label: 'Товчны холбоос',
           type: 'text',
-          admin: { description: 'Жишээ: /products/toyota-ae86 эсвэл https://...' },
+          admin: { description: 'Жишээ: /cars/toyota-ae86 эсвэл https://...' },
         },
       ],
     },

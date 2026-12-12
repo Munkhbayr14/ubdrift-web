@@ -85,6 +85,13 @@
     color: var(--color-accent-fg);
   }
 
+  /* Машины хуудасны доод sticky bar footer-ийн доод хэсгийг халхлахгүй */
+  @media (width < 64rem) {
+    body:has(.mobile-buy-bar) {
+      padding-bottom: 5rem;
+    }
+  }
+
   /* Modal (Sheet) нээлттэй үед ард талын хуудас гүйлгэгдэхгүй */
   html:has(dialog[open]:modal) {
     overflow: hidden;
@@ -136,6 +143,92 @@
     .sheet[open]::backdrop {
       background-color: rgb(0 0 0 / 0);
     }
+  }
+}
+
+/* Admin-ий rich text (машины тайлбар) */
+@layer components {
+  .rich-text {
+    color: var(--color-fg-muted);
+    line-height: 1.7;
+
+    & > * + * {
+      margin-top: 1em;
+    }
+
+    & :is(h2, h3, h4) {
+      margin-top: 1.5em;
+      color: var(--color-fg);
+      font-family: var(--font-display);
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    & h2 {
+      font-size: 1.25rem;
+    }
+
+    & :is(h3, h4) {
+      font-size: 1.0625rem;
+    }
+
+    & strong {
+      color: var(--color-fg);
+    }
+
+    & a {
+      color: var(--color-fg);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    & ul {
+      padding-left: 1.25rem;
+      list-style: disc;
+    }
+
+    & ol {
+      padding-left: 1.25rem;
+      list-style: decimal;
+    }
+
+    & li + li {
+      margin-top: 0.25em;
+    }
+  }
+}
+
+/* Lightbox: бүтэн дэлгэцийн зураг үзэгч зөөлөн гарч ирнэ */
+@layer components {
+  .lightbox {
+    opacity: 0;
+    transition:
+      opacity var(--duration-base) var(--ease-out),
+      overlay var(--duration-base) allow-discrete,
+      display var(--duration-base) allow-discrete;
+  }
+
+  .lightbox[open] {
+    opacity: 1;
+  }
+
+  .lightbox::backdrop {
+    background-color: rgb(0 0 0 / 0.9);
+  }
+
+  @starting-style {
+    .lightbox[open] {
+      opacity: 0;
+    }
+  }
+}
+
+/* Swipe хийдэг track-ийн scrollbar-ийг нууна (гүйлгэх боломж хэвээр) */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
   }
 }
 

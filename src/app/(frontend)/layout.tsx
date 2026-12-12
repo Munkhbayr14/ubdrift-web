@@ -2,10 +2,13 @@ import type { Metadata, Viewport } from 'next'
 import { Manrope, Unbounded } from 'next/font/google'
 import React from 'react'
 
+import { CartDrawer } from '@/components/cart/CartDrawer'
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
+import { CartProvider } from '@/lib/cart/context'
 import { DEFAULT_SHOP_NAME, getSiteSettings } from '@/lib/site-settings'
+import { getSiteOrigin } from '@/lib/site-url'
 
 import './styles.css'
 
@@ -22,9 +25,16 @@ const unbounded = Unbounded({
   display: 'swap',
 })
 
-export const metadata: Metadata = {
-  title: 'UB Drift',
-  description: 'RC drift машины онлайн дэлгүүр',
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings()
+  const shopName = settings.shopName || DEFAULT_SHOP_NAME
+  return {
+    // OG зураг, canonical-ийг абсолют URL болгоход хэрэгтэй
+    metadataBase: new URL(await getSiteOrigin()),
+    title: { default: shopName, template: `%s | ${shopName}` },
+    description: 'RC drift машины онлайн дэлгүүр',
+    openGraph: { siteName: shopName, locale: 'mn_MN', type: 'website' },
+  }
 }
 
 export const viewport: Viewport = {
@@ -46,23 +56,20 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           Үндсэн агуулга руу шилжих
         </a>
         {announcement ? <AnnouncementBar text={announcement} /> : null}
-        <Header
-          shopName={shopName}
-          logo={settings.logo}
-          phone={settings.phone}
-          // Сагсны state (lib/cart) хийгдэх фазад жинхэнэ тоог холбоно
-          cartCount={0}
-        />
-        <main id="main" tabIndex={-1} className="flex-1 outline-none">
-          {children}
-        </main>
-        <Footer
-          shopName={shopName}
-          logo={settings.logo}
-          phone={settings.phone}
-          address={settings.address}
-          socialLinks={settings.socialLinks}
-        />
+        <CartProvider>
+          <Header shopName={shopName} logo={settings.logo} phone={settings.phone} />
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <Footer
+            shopName={shopName}
+            logo={settings.logo}
+            phone={settings.phone}
+            address={settings.address}
+            socialLinks={settings.socialLinks}
+          />
+          <CartDrawer />
+        </CartProvider>
       </body>
     </html>
   )

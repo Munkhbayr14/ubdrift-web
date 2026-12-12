@@ -1,22 +1,21 @@
 import Link from 'next/link'
 
 import { Container } from '@/components/ui/Container'
-import { SearchIcon } from '@/components/ui/icons'
 import type { Media } from '@/payload-types'
 
 import { CartButton } from './CartButton'
 import { Logo } from './Logo'
 import { MobileMenu } from './MobileMenu'
+import { SearchButton } from './SearchButton'
 import { NAV_LINKS } from './nav'
 
 type HeaderProps = {
   shopName: string
   logo?: number | Media | null
   phone?: string | null
-  cartCount: number
 }
 
-export function Header({ shopName, logo, phone, cartCount }: HeaderProps) {
+export function Header({ shopName, logo, phone }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg/85 backdrop-blur-md">
       <Container className="flex h-16 items-center gap-2 lg:gap-10">
@@ -37,14 +36,8 @@ export function Header({ shopName, logo, phone, cartCount }: HeaderProps) {
           </ul>
         </nav>
         <div className="ml-auto flex items-center gap-1 -mr-2">
-          <Link
-            href="/search"
-            aria-label="Хайх"
-            className="flex size-11 items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-2"
-          >
-            <SearchIcon className="size-6" />
-          </Link>
-          <CartButton count={cartCount} />
+          <SearchButton />
+          <CartButton />
         </div>
       </Container>
     </header>

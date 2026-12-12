@@ -218,7 +218,7 @@ export default function StyleguidePage() {
             eyebrow="Шинэ ирсэн"
             title="Шинэ машинууд"
             description="Энэ сард ирсэн drift машинууд."
-            action={{ label: 'Бүгдийг үзэх', href: '/products' }}
+            action={{ label: 'Бүгдийг үзэх', href: '/cars' }}
           />
           <SectionHeading title="Ангилал" />
         </div>
@@ -231,7 +231,7 @@ export default function StyleguidePage() {
             title="Сагс хоосон байна"
             description="Таалагдсан машинаа сагсанд нэмээрэй."
             action={
-              <Link href="/products" className={buttonClasses()}>
+              <Link href="/cars" className={buttonClasses()}>
                 Машинууд үзэх
               </Link>
             }
