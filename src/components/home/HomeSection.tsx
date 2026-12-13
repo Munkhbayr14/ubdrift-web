@@ -14,7 +14,7 @@ type HomeSectionProps = {
 /** Нүүр хуудасны нэг хэсэг: гарчиг (admin-аас) + агуулга, хоорондоо ижил зайтай. */
 export function HomeSection({ id, title, subtitle, action, children }: HomeSectionProps) {
   return (
-    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-20">
+    <section id={id} aria-labelledby={`${id}-heading`} className="scroll-mt-24">
       <Container>
         <SectionHeading
           id={`${id}-heading`}

@@ -60,12 +60,13 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
       data-theme="dark"
       aria-label="Онцлох мэдээ"
       aria-roledescription={isCarousel ? 'carousel' : undefined}
-      className="group/hero relative bg-bg text-fg"
+      // Хөвдөг header-ийн доогуур орно (Header.tsx)
+      className="group/hero relative -mt-19 bg-bg text-fg"
     >
       <div
         ref={trackRef}
         onScroll={onScroll}
-        className={cn(snapTrackClasses, 'h-[min(64svh,32rem)] md:h-[min(72svh,42rem)]')}
+        className={cn(snapTrackClasses, 'h-[min(70svh,36rem)] md:h-[min(80svh,46rem)]')}
       >
         {slides.map((slide, index) => (
           <div

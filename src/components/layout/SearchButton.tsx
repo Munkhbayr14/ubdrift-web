@@ -7,8 +7,11 @@ import { Button } from '@/components/ui/Button'
 import { SearchIcon } from '@/components/ui/icons'
 import { Input } from '@/components/ui/Input'
 import { Sheet } from '@/components/ui/Sheet'
+import { cn } from '@/lib/cn'
 
-/** Header-ийн хайлт: нэр эсвэл SKU-гаар /cars?q=… руу шилжинэ. */
+import { headerIconButtonClasses } from './icon-button'
+
+/** Жижиг дэлгэцийн хайлт (том дэлгэцэд HeaderSearch): нэр эсвэл SKU-гаар /cars?q=… руу шилжинэ. */
 export function SearchButton() {
   const [open, setOpen] = useState(false)
 
@@ -19,7 +22,7 @@ export function SearchButton() {
         onClick={() => setOpen(true)}
         aria-label="Хайх"
         aria-haspopup="dialog"
-        className="flex size-11 items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-2"
+        className={cn(headerIconButtonClasses, 'xl:hidden')}
       >
         <SearchIcon className="size-6" />
       </button>

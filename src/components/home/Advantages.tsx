@@ -25,15 +25,22 @@ type AdvantagesProps = {
 
 export function Advantages({ items }: AdvantagesProps) {
   return (
-    <ul className="grid gap-x-8 gap-y-6 border-t border-line pt-6 sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
       {items.map((item) => {
         const Icon = ICONS[item.icon]
         return (
-          <li key={item.id ?? item.title} className="flex gap-4 lg:flex-col">
-            <Icon className="size-7 shrink-0 text-accent-ink" />
+          <li
+            key={item.id ?? item.title}
+            className="flex gap-4 rounded-lg border border-line bg-surface p-5 lg:flex-col lg:p-6"
+          >
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-accent text-accent-fg">
+              <Icon className="size-6" />
+            </span>
             <div>
               <h3 className="font-semibold">{item.title}</h3>
-              <p className="mt-1 text-sm text-pretty text-fg-muted">{item.text}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-pretty text-fg-muted">
+                {item.text}
+              </p>
             </div>
           </li>
         )

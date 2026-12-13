@@ -5,6 +5,8 @@ import { useEffect } from 'react'
 import { MoonIcon, SunIcon } from '@/components/ui/icons'
 import { applyTheme, THEME_STORAGE_KEY, type Theme } from '@/lib/theme'
 
+import { headerIconButtonClasses } from './icon-button'
+
 function toggleTheme() {
   const next: Theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'
   applyTheme(next)
@@ -28,11 +30,7 @@ export function ThemeToggle() {
   }, [])
 
   return (
-    <button
-      type="button"
-      onClick={toggleTheme}
-      className="flex size-11 items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-2"
-    >
+    <button type="button" onClick={toggleTheme} className={headerIconButtonClasses}>
       <span className="sr-only dark:hidden">Бараан горимд шилжих</span>
       <span className="sr-only hidden dark:block">Цайвар горимд шилжих</span>
       <MoonIcon className="size-6 dark:hidden" />

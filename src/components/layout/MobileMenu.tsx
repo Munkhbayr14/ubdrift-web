@@ -5,8 +5,10 @@ import { useState } from 'react'
 
 import { MenuIcon, PhoneIcon } from '@/components/ui/icons'
 import { Sheet } from '@/components/ui/Sheet'
+import { cn } from '@/lib/cn'
 import { formatPhone } from '@/lib/format'
 
+import { headerIconButtonClasses } from './icon-button'
 import { NAV_LINKS } from './nav'
 
 export function MobileMenu({ phone }: { phone?: string | null }) {
@@ -20,7 +22,7 @@ export function MobileMenu({ phone }: { phone?: string | null }) {
         onClick={() => setOpen(true)}
         aria-label="Цэс нээх"
         aria-haspopup="dialog"
-        className="-ml-2 flex size-11 items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-2 lg:hidden"
+        className={cn(headerIconButtonClasses, 'lg:hidden')}
       >
         <MenuIcon className="size-6" />
       </button>

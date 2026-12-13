@@ -5,6 +5,7 @@ import { Advantages } from '@/components/home/Advantages'
 import { CtaBand } from '@/components/home/CtaBand'
 import { Hero } from '@/components/home/Hero'
 import { HomeSection } from '@/components/home/HomeSection'
+import { IntroHero } from '@/components/home/IntroHero'
 import { SaleInfo } from '@/components/home/SaleInfo'
 import { CategoryCard } from '@/components/shop/CategoryCard'
 import { ProductGrid } from '@/components/shop/ProductGrid'
@@ -110,7 +111,7 @@ export default async function HomePage() {
       <h1 className="sr-only">
         {settings.shopName || DEFAULT_SHOP_NAME} — RC drift машины онлайн дэлгүүр
       </h1>
-      {slides.length > 0 ? <Hero slides={slides} /> : null}
+      {slides.length > 0 ? <Hero slides={slides} /> : <IntroHero />}
       <div className="flex flex-col gap-section pt-8 sm:pt-12">
         {(home.sections ?? [])
           .filter((section) => section.isActive)

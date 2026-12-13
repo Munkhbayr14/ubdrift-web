@@ -14,7 +14,7 @@ export function Logo({ shopName, logo }: LogoProps) {
   const src = image?.url
 
   return (
-    <Link href="/" className="inline-flex min-h-11 items-center rounded-sm">
+    <Link href="/" className="inline-flex min-h-11 shrink-0 items-center rounded-sm">
       {src ? (
         <Image
           src={src}
@@ -26,7 +26,7 @@ export function Logo({ shopName, logo }: LogoProps) {
           className="h-8 w-auto"
         />
       ) : (
-        <span className="font-display text-lg font-bold tracking-tight uppercase">
+        <span className="font-display text-base font-bold tracking-tight whitespace-nowrap uppercase sm:text-lg">
           {shopName}
           <span className="text-accent-ink" aria-hidden="true">
             .

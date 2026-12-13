@@ -4,6 +4,9 @@ import Link from 'next/link'
 
 import { BagIcon } from '@/components/ui/icons'
 import { useCart } from '@/lib/cart/context'
+import { cn } from '@/lib/cn'
+
+import { headerIconButtonClasses } from './icon-button'
 
 /**
  * Сагсны icon + тоо. Тоо localStorage уншсаны дараа л гарна (server дээр үргэлж 0 → hydration зөрөхгүй).
@@ -24,7 +27,7 @@ export function CartButton() {
         event.preventDefault()
         openDrawer()
       }}
-      className="relative flex size-11 items-center justify-center rounded-md text-fg transition-colors hover:bg-surface-2"
+      className={cn('relative', headerIconButtonClasses)}
     >
       <BagIcon className="size-6" />
       {visibleCount > 0 ? (
