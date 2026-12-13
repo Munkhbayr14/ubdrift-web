@@ -4,6 +4,7 @@ import { isAdmin } from '@/access'
 import { integerField } from '@/fields/integer'
 import { slugField } from '@/fields/slug'
 import { uniqueText } from '@/fields/unique'
+import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
 
 export const PRODUCT_SCALES = [
   '1:8',
@@ -29,8 +30,11 @@ export const Products: CollectionConfig = {
   admin: {
     group: 'Дэлгүүр',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'sku', 'category', 'price', 'stock', 'status'],
+    defaultColumns: ['title', 'category', 'price', 'stock', 'status', 'isFeatured', 'isNew'],
     listSearchableFields: ['title', 'sku', 'slug'],
+    // Зөвхөн нийтлэгдсэн машин сайтад нээгдэнэ
+    preview: (doc) =>
+      doc.status === 'published' && typeof doc.slug === 'string' ? `/cars/${doc.slug}` : null,
   },
   access: {
     read: readPublishedOrAdmin,
@@ -38,6 +42,7 @@ export const Products: CollectionConfig = {
     update: isAdmin,
     delete: isAdmin,
   },
+  hooks: revalidateCollectionHooks,
   fields: [
     {
       name: 'title',
@@ -57,7 +62,10 @@ export const Products: CollectionConfig = {
         { label: 'Ноорог', value: 'draft' },
         { label: 'Нийтлэгдсэн', value: 'published' },
       ],
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        description: 'Зөвхөн "Нийтлэгдсэн" машин сайтад харагдана',
+      },
     },
     {
       name: 'isFeatured',
@@ -65,7 +73,7 @@ export const Products: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       index: true,
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', description: 'Нүүр хуудасны "Онцлох" хэсэгт' },
     },
     {
       name: 'isNew',
@@ -73,7 +81,7 @@ export const Products: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false,
       index: true,
-      admin: { position: 'sidebar' },
+      admin: { position: 'sidebar', description: 'Нүүр хуудасны "Шинэ" хэсэгт, "Шинэ" тэмдэгтэй' },
     },
     {
       type: 'row',

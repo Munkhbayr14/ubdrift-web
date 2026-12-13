@@ -1,6 +1,8 @@
 import type { CollectionConfig } from 'payload'
 
 import { anyone, isAdmin } from '@/access'
+import { blockDeleteInUse } from '@/hooks/blockDeleteInUse'
+import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -15,6 +17,17 @@ export const Media: CollectionConfig = {
     create: isAdmin,
     update: isAdmin,
     delete: isAdmin,
+  },
+  hooks: {
+    ...revalidateCollectionHooks,
+    beforeDelete: [
+      blockDeleteInUse({
+        collection: 'banners',
+        where: (id) => ({ media: { equals: id } }),
+        message: (count) =>
+          `Энэ файлыг ${count} баннер ашиглаж байна. Эхлээд баннерын медиаг солино уу.`,
+      }),
+    ],
   },
   fields: [
     {

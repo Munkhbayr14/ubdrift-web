@@ -1,139 +1,181 @@
 import config from '@payload-config'
+import { unstable_cache } from 'next/cache'
 import { connection } from 'next/server'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import type { Category, Media, Product } from '@/payload-types'
+import { isActiveNow } from '@/fields/activeWindow'
+import type { Category, Product } from '@/payload-types'
 
 import type { CatalogItem } from './catalog-query'
-import { getActiveDiscounts, resolveProductPrice, type PricingDiscount } from './pricing'
+import { toStoreImage, type StoreImage } from './media'
+import { resolveProductPrice, type PricingDiscount } from './pricing'
+import { STOREFRONT_REVALIDATE_SECONDS, STOREFRONT_TAG } from './revalidate'
+import { toStoreTestimonial } from './testimonials'
 
 /*
  * Дэлгүүрийн хуудсуудын өгөгдөл (зөвхөн server). Нийтлэгдсэн машинуудыг л буцаана.
- * React cache: нэг хүсэлтэд (generateMetadata + page) нэг удаа уншина.
- * Одоохондоо хүсэлт бүрт (dynamic); data cache Фаз 3-т нэмэгдэнэ.
+ *  - unstable_cache: DB-ийн уншилтыг хүсэлт хооронд хадгална. Admin-д хадгалахад
+ *    hooks/revalidateStorefront.ts бүгдийг шинэчилнэ. Кэшэд ХУГАЦААнаас хамаарах юм хийхгүй:
+ *    хямдрал идэвхтэй эсэх, эцсийн үнийг хүсэлт бүрт тооцно.
+ *  - React cache: нэг хүсэлтэд (generateMetadata + page) нэг удаа тооцно.
+ * Сагс, checkout энэ кэшийг ашиглахгүй, DB-ээс шууд уншина (lib/cart/load-quote.ts).
  */
+
+const cacheOptions = { tags: [STOREFRONT_TAG], revalidate: STOREFRONT_REVALIDATE_SECONDS }
 
 /** Жагсаалт, картад хэрэгтэй машины мэдээлэл (үнэ lib/pricing.ts-ээр тооцогдсон) */
 export type CatalogProduct = CatalogItem & {
   id: number
   slug: string
   isNew: boolean
-  image: Media | null
+  isFeatured: boolean
+  image: StoreImage | null
   categoryId: number | null
   categoryName: string | null
   discountLabel: string | null
-}
-
-export function asMedia(value: number | Media | null | undefined): Media | null {
-  return value && typeof value === 'object' && value.url ? value : null
+  discountId: number | null
 }
 
 export function asCategory(value: number | Category | null | undefined): Category | null {
   return value && typeof value === 'object' ? value : null
 }
 
-const getPayloadClient = cache(async () => {
-  await connection()
-  return getPayload({ config })
-})
+const loadCatalog = unstable_cache(
+  async () => {
+    const payload = await getPayload({ config })
+    const [products, categories, discounts] = await Promise.all([
+      payload.find({
+        collection: 'products',
+        where: { status: { equals: 'published' } },
+        depth: 1,
+        pagination: false,
+        select: {
+          title: true,
+          slug: true,
+          sku: true,
+          scale: true,
+          price: true,
+          stock: true,
+          isNew: true,
+          isFeatured: true,
+          category: true,
+          images: true,
+          createdAt: true,
+        },
+      }),
+      payload.find({ collection: 'categories', depth: 1, pagination: false, sort: 'order' }),
+      payload.find({
+        collection: 'discounts',
+        where: { isActive: { equals: true } },
+        sort: 'id',
+        depth: 0,
+        pagination: false,
+      }),
+    ])
+
+    return {
+      products: products.docs.map((product) => {
+        const category = asCategory(product.category)
+        return {
+          id: product.id,
+          slug: product.slug ?? String(product.id),
+          title: product.title,
+          sku: product.sku,
+          scale: product.scale,
+          price: product.price,
+          stock: product.stock,
+          isNew: product.isNew ?? false,
+          isFeatured: product.isFeatured ?? false,
+          image: toStoreImage(product.images?.[0]),
+          categoryId: category?.id ?? null,
+          categorySlug: category?.slug ?? null,
+          categoryName: category?.name ?? null,
+          createdAt: product.createdAt,
+        }
+      }),
+      categories: categories.docs.map((category) => ({
+        id: category.id,
+        name: category.name,
+        slug: category.slug,
+        description: category.description ?? null,
+        image: toStoreImage(category.image),
+      })),
+      discounts: discounts.docs,
+    }
+  },
+  ['catalog'],
+  cacheOptions,
+)
+
+export type CatalogCategory = Awaited<ReturnType<typeof loadCatalog>>['categories'][number]
 
 export const getCatalog = cache(async () => {
-  const payload = await getPayloadClient()
-  const [products, categories, discounts] = await Promise.all([
-    payload.find({
-      collection: 'products',
-      where: { status: { equals: 'published' } },
-      depth: 1,
-      pagination: false,
-      select: {
-        title: true,
-        slug: true,
-        sku: true,
-        scale: true,
-        price: true,
-        stock: true,
-        isNew: true,
-        category: true,
-        images: true,
-        createdAt: true,
-      },
-    }),
-    payload.find({ collection: 'categories', depth: 0, pagination: false, sort: 'order' }),
-    getActiveDiscounts(payload),
-  ])
-
+  await connection()
+  const { products, categories, discounts } = await loadCatalog()
+  const now = new Date()
+  const active = discounts.filter((discount) => isActiveNow(discount, now))
   return {
-    products: products.docs.map((product) => toCatalogProduct(product, discounts)),
-    categories: categories.docs,
-    discounts,
+    products: products.map((product) => withPrice(product, active)),
+    categories,
+    discounts: active,
   }
 })
 
-function toCatalogProduct(
-  product: Pick<
-    Product,
-    | 'id'
-    | 'title'
-    | 'slug'
-    | 'sku'
-    | 'scale'
-    | 'price'
-    | 'stock'
-    | 'isNew'
-    | 'category'
-    | 'images'
-    | 'createdAt'
-  >,
-  discounts: readonly PricingDiscount[],
-): CatalogProduct {
-  const category = asCategory(product.category)
-  const pricing = resolveProductPrice(product, discounts)
+type CachedProduct = Awaited<ReturnType<typeof loadCatalog>>['products'][number]
+
+function withPrice(product: CachedProduct, discounts: readonly PricingDiscount[]): CatalogProduct {
   return {
-    id: product.id,
-    slug: product.slug ?? String(product.id),
-    title: product.title,
-    sku: product.sku,
-    scale: product.scale,
-    stock: product.stock,
-    isNew: product.isNew ?? false,
-    image: asMedia(product.images?.[0]),
-    categoryId: category?.id ?? null,
-    categorySlug: category?.slug ?? null,
-    categoryName: category?.name ?? null,
-    createdAt: product.createdAt,
-    price: pricing.price,
-    finalPrice: pricing.finalPrice,
-    discountAmount: pricing.discountAmount,
-    discountLabel: pricing.discountLabel,
+    ...product,
+    ...resolveProductPrice(
+      { id: product.id, price: product.price, category: product.categoryId },
+      discounts,
+    ),
   }
 }
 
-/** Нийтлэгдсэн машин slug-аар; олдохгүй бол null (хуудас 404 болно). */
+const loadProduct = unstable_cache(
+  async (id: number): Promise<Product | null> => {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'products',
+      where: { and: [{ id: { equals: id } }, { status: { equals: 'published' } }] },
+      depth: 1,
+      limit: 1,
+      pagination: false,
+    })
+    return docs[0] ?? null
+  },
+  ['product'],
+  cacheOptions,
+)
+
+/**
+ * Нийтлэгдсэн машин slug-аар; олдохгүй бол null (хуудас 404 болно).
+ * Эхлээд каталогоос хайна: байхгүй slug бүрт DB асууж, кэшийн бичлэг үүсгэхгүй.
+ */
 export const getProductBySlug = cache(async (slug: string) => {
-  const payload = await getPayloadClient()
-  const { docs } = await payload.find({
-    collection: 'products',
-    where: { and: [{ slug: { equals: slug } }, { status: { equals: 'published' } }] },
-    depth: 1,
-    limit: 1,
-    pagination: false,
-  })
-  return docs[0] ?? null
+  const { products } = await getCatalog()
+  const match = products.find((product) => product.slug === slug)
+  return match ? loadProduct(match.id) : null
 })
 
 /** Тухайн машинд холбогдсон сэтгэгдлүүд (admin-д бүртгэсэн бүгд, showOnHome-оос үл хамаарна) */
-export async function getProductTestimonials(productId: number) {
-  const payload = await getPayloadClient()
-  const { docs } = await payload.find({
-    collection: 'testimonials',
-    where: { product: { equals: productId } },
-    depth: 1,
-    limit: 12,
-    sort: 'order',
-  })
-  return docs
-}
+export const getProductTestimonials = unstable_cache(
+  async (productId: number) => {
+    const payload = await getPayload({ config })
+    const { docs } = await payload.find({
+      collection: 'testimonials',
+      where: { product: { equals: productId } },
+      depth: 1,
+      limit: 12,
+      sort: 'order',
+    })
+    return docs.map(toStoreTestimonial)
+  },
+  ['product-testimonials'],
+  cacheOptions,
+)
 
 /** Төстэй машинууд: admin-ий сонгосон "холбоотой" машинууд, дутвал ижил ангиллынх. */
 export function pickRelatedProducts(

@@ -40,7 +40,7 @@ export function DeliveryInfo({ delivery }: { delivery: SiteSetting['delivery'] }
     <ul className="divide-y divide-line rounded-lg border border-line bg-surface text-sm">
       {lines.length > 0 ? (
         <li className="flex gap-3 p-4">
-          <TruckIcon className="size-5 shrink-0 text-accent" />
+          <TruckIcon className="size-5 shrink-0 text-accent-ink" />
           <div>
             <p className="font-semibold">Хүргэлт</p>
             <ul className="mt-1 flex flex-col gap-0.5 text-fg-muted">
@@ -52,7 +52,7 @@ export function DeliveryInfo({ delivery }: { delivery: SiteSetting['delivery'] }
         </li>
       ) : null}
       <li className="flex gap-3 p-4">
-        <QrIcon className="size-5 shrink-0 text-accent" />
+        <QrIcon className="size-5 shrink-0 text-accent-ink" />
         <div>
           <p className="font-semibold">QPay-ээр төлнө</p>
           <p className="mt-1 text-fg-muted">Банкны аппаараа QR код уншуулж төлнө.</p>

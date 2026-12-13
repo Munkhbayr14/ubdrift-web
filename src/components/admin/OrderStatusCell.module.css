@@ -1,0 +1,39 @@
+.badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border-radius: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Өнгө бүр light/dark admin дээр өөрийн дэвсгэртэй тул уншигдана (≥4.5:1) */
+.pending_payment {
+  background: #ffe9b8;
+  color: #6b4700;
+}
+
+.paid {
+  background: #c6ff3d;
+  color: #0b0c0e;
+}
+
+.preparing {
+  background: #cfe3ff;
+  color: #0b3d80;
+}
+
+.shipped {
+  background: #ddd6fe;
+  color: #42259b;
+}
+
+.delivered {
+  background: #c9f2d6;
+  color: #0c5327;
+}
+
+.cancelled {
+  background: #ffd5cc;
+  color: #8a1c06;
+}

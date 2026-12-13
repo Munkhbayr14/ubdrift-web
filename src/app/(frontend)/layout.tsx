@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Manrope, Unbounded } from 'next/font/google'
+import { Geologica, Manrope, Unbounded } from 'next/font/google'
 import React from 'react'
 
 import { CartDrawer } from '@/components/cart/CartDrawer'
@@ -9,10 +9,10 @@ import { Header } from '@/components/layout/Header'
 import { CartProvider } from '@/lib/cart/context'
 import { DEFAULT_SHOP_NAME, getSiteSettings } from '@/lib/site-settings'
 import { getSiteOrigin } from '@/lib/site-url'
+import { THEME_COLORS, THEME_INIT_SCRIPT } from '@/lib/theme'
 
 import './styles.css'
 
-// Монгол үсэг (Ө, Ү) cyrillic-ext subset-д багтдаг
 const manrope = Manrope({
   subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
   variable: '--font-manrope',
@@ -22,6 +22,13 @@ const manrope = Manrope({
 const unbounded = Unbounded({
   subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
   variable: '--font-unbounded',
+  display: 'swap',
+})
+
+// Зөвхөн гарчгийн Ө, Ү үсэгт (Unbounded-д байхгүй, styles.css --font-display-ийг үз)
+const geologica = Geologica({
+  subsets: ['cyrillic-ext'],
+  variable: '--font-geologica',
   display: 'swap',
 })
 
@@ -38,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0b0c0e',
+  themeColor: THEME_COLORS.light,
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -47,7 +54,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const announcement = settings.announcementBar?.isActive ? settings.announcementBar.text : null
 
   return (
-    <html lang="mn" className={`${manrope.variable} ${unbounded.variable}`}>
+    // data-theme-ийг доорх script hydration-оос өмнө тавьдаг тул зөрөөг үл тоомсорлоно
+    <html
+      lang="mn"
+      className={`${manrope.variable} ${unbounded.variable} ${geologica.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col antialiased">
         <a
           href="#main"

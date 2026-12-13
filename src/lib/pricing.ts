@@ -16,7 +16,10 @@ export type PricingDiscount = Pick<
   'id' | 'name' | 'type' | 'value' | 'appliesTo' | 'categories' | 'products' | 'showBadge'
 >
 
-export type PricingProduct = Pick<Product, 'id' | 'price' | 'category'>
+export type PricingProduct = Pick<Product, 'id' | 'price'> & {
+  /** Ангиллыг admin устгасан бол DB-д null болдог */
+  category: Product['category'] | null
+}
 
 export type ResolvedPrice = {
   /** Үндсэн үнэ */
@@ -27,6 +30,8 @@ export type ResolvedPrice = {
   discountAmount: number
   /** Badge-ийн текст ("-15%", "-50,000₮"). Хямдралгүй эсвэл showBadge унтраалттай бол null. */
   discountLabel: string | null
+  /** Үйлчилсэн хямдралын ID */
+  discountId: number | null
 }
 
 type Relation = number | { id: number }
@@ -60,7 +65,10 @@ function appliesTo(discount: PricingDiscount, product: PricingProduct): boolean 
     case 'all':
       return true
     case 'categories':
-      return relationIds(discount.categories).includes(relationId(product.category))
+      return (
+        product.category !== null &&
+        relationIds(discount.categories).includes(relationId(product.category))
+      )
     case 'products':
       return relationIds(discount.products).includes(product.id)
     default:
@@ -95,7 +103,7 @@ export function resolveProductPrice(
   }
 
   if (!best) {
-    return { price, finalPrice: price, discountAmount: 0, discountLabel: null }
+    return { price, finalPrice: price, discountAmount: 0, discountLabel: null, discountId: null }
   }
 
   return {
@@ -103,6 +111,7 @@ export function resolveProductPrice(
     finalPrice: price - best.amount,
     discountAmount: best.amount,
     discountLabel: labelFor(best.discount, best.amount),
+    discountId: best.discount.id,
   }
 }
 

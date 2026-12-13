@@ -27,7 +27,7 @@ export function CartDrawer() {
       {drawerNotice ? (
         <p
           role="status"
-          className="mb-5 rounded-md border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold"
+          className="mb-5 rounded-md border border-accent-ink/40 bg-accent/20 px-4 py-3 text-sm font-semibold"
         >
           {drawerNotice}
         </p>

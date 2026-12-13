@@ -4,6 +4,7 @@ import type { Payload } from 'payload'
 import type { Order } from '@/payload-types'
 
 import { checkInvoicePayment } from '../qpay/client'
+import { revalidateStorefront } from '../revalidate'
 import { summarizePayment } from './payment'
 
 /*
@@ -100,6 +101,8 @@ async function deductStock(payload: Payload, order: SettleOrder, now: string) {
       SET stock = MAX(stock - CASE id ${cases} ELSE 0 END, 0), updated_at = ${now}
       WHERE id IN (${sql.join(ids, sql`, `)})
     `)
+    // Шууд SQL нь Payload hook дууддаггүй тул каталогийн үлдэгдлийг энд шинэчилнэ
+    revalidateStorefront()
 
     const shortages = before
       .filter((product) => product.stock < (qtyByProduct.get(product.id) ?? 0))

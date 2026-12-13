@@ -40,15 +40,17 @@ describe('resolveProductPrice', () => {
       finalPrice: 1_250_000,
       discountAmount: 0,
       discountLabel: null,
+      discountId: null,
     })
   })
 
   it('хувийн хямдрал', () => {
-    expect(resolveProductPrice(product(), [discount({ value: 15 })])).toEqual({
+    expect(resolveProductPrice(product(), [discount({ id: 7, value: 15 })])).toEqual({
       price: 1_250_000,
       finalPrice: 1_062_500,
       discountAmount: 187_500,
       discountLabel: '-15%',
+      discountId: 7,
     })
   })
 
@@ -107,6 +109,8 @@ describe('resolveProductPrice', () => {
       187_500,
     )
     expect(resolveProductPrice(product({ category: 99 }), [categorySale]).discountAmount).toBe(0)
+    // Admin ангиллыг устгасан бараа (DB-д null) бусад хуудсыг унагахгүй
+    expect(resolveProductPrice(product({ category: null }), [categorySale]).discountAmount).toBe(0)
   })
 
   it('relationship нь объект (depth > 0) байсан ч ажиллана', () => {

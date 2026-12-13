@@ -62,7 +62,9 @@ export default async function CarsPage({ searchParams }: CarsPageProps) {
     <CatalogNavigationProvider>
       <Container className="py-8 lg:py-12">
         <header className="mb-6 max-w-2xl lg:mb-10">
-          <p className="mb-2 text-xs font-bold tracking-[0.2em] text-accent uppercase">Каталог</p>
+          <p className="mb-2 text-xs font-bold tracking-[0.2em] text-accent-ink uppercase">
+            Каталог
+          </p>
           <h1 className="font-display text-heading font-semibold text-balance sm:text-4xl">
             {category?.name ?? 'Машинууд'}
           </h1>

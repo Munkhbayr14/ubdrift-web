@@ -18,9 +18,9 @@ export function fieldControlClasses(hasError: boolean): string {
   return cn(
     'w-full rounded-md border bg-surface px-4 text-base text-fg placeholder:text-fg-muted',
     'transition-[border-color,box-shadow] outline-none',
-    'focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent/30',
+    'focus-visible:border-accent-ink focus-visible:ring-2 focus-visible:ring-accent-ink/30',
     'disabled:cursor-not-allowed disabled:opacity-50',
-    hasError ? 'border-sale' : 'border-line-strong hover:border-fg-muted',
+    hasError ? 'border-sale-ink' : 'border-line-strong hover:border-fg-muted',
   )
 }
 
@@ -52,7 +52,7 @@ export function Field({
       <label htmlFor={id} className={cn('text-sm font-semibold', hideLabel && 'sr-only')}>
         {label}
         {required ? (
-          <span aria-hidden="true" className="ml-0.5 text-sale">
+          <span aria-hidden="true" className="ml-0.5 text-sale-ink">
             *
           </span>
         ) : null}
@@ -64,7 +64,7 @@ export function Field({
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-sm font-medium text-sale">
+        <p id={`${id}-error`} className="text-sm font-medium text-sale-ink">
           {error}
         </p>
       ) : null}

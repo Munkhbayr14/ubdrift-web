@@ -4,17 +4,9 @@ import { isAdmin, isAdminField, nobody, nobodyField } from '@/access'
 import { integerField } from '@/fields/integer'
 import { UB_DISTRICTS } from '@/lib/districts'
 import { generateOrderNumber } from '@/lib/orders/number'
+import { ORDER_STATUSES } from '@/lib/orders/status'
 import { isValidPhone } from '@/lib/phone'
 import { DELIVERY_METHODS } from '@/lib/pricing'
-
-export const ORDER_STATUSES = [
-  { label: 'Төлбөр хүлээгдэж буй', value: 'pending_payment' },
-  { label: 'Төлөгдсөн', value: 'paid' },
-  { label: 'Бэлтгэж буй', value: 'preparing' },
-  { label: 'Илгээсэн', value: 'shipped' },
-  { label: 'Хүргэгдсэн', value: 'delivered' },
-  { label: 'Цуцалсан', value: 'cancelled' },
-] as const
 
 /**
  * Захиалга үүсгэсний дараа admin засах боломжгүй талбар.
@@ -80,7 +72,10 @@ export const Orders: CollectionConfig = {
       defaultValue: 'pending_payment',
       index: true,
       options: [...ORDER_STATUSES],
-      admin: { position: 'sidebar' },
+      admin: {
+        position: 'sidebar',
+        components: { Cell: '@/components/admin/OrderStatusCell#OrderStatusCell' },
+      },
     },
     {
       name: 'adminNote',

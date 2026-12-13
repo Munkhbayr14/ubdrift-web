@@ -48,7 +48,7 @@ export function MobileMenu({ phone }: { phone?: string | null }) {
                 <Link
                   href={link.href}
                   onClick={close}
-                  className="flex min-h-14 items-center border-b border-line font-display text-xl font-semibold transition-colors hover:text-accent"
+                  className="flex min-h-14 items-center border-b border-line font-display text-xl font-semibold transition-colors hover:text-accent-ink"
                 >
                   {link.label}
                 </Link>

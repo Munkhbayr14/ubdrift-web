@@ -22,7 +22,7 @@ export function CartSummary({ variant, onNavigate }: CartSummaryProps) {
   if (quoteStatus === 'error') {
     return (
       <div className="flex flex-col gap-3 text-sm">
-        <p role="alert" className="font-medium text-sale">
+        <p role="alert" className="font-medium text-sale-ink">
           Үнийн мэдээллийг ачаалж чадсангүй.
         </p>
         <Button variant="secondary" onClick={refreshQuote}>
@@ -45,7 +45,7 @@ export function CartSummary({ variant, onNavigate }: CartSummaryProps) {
           {quote.discountTotal > 0 ? (
             <div className="flex justify-between gap-4">
               <dt className="text-fg-muted">Хэмнэлт</dt>
-              <dd className="font-semibold text-sale tabular-nums">
+              <dd className="font-semibold text-sale-ink tabular-nums">
                 −{formatMoney(quote.discountTotal)}
               </dd>
             </div>
@@ -111,7 +111,7 @@ function FreeShippingProgress({ subtotal, threshold }: { subtotal: number; thres
             <span className="font-semibold tabular-nums">{formatMoney(remaining)}</span> дутуу
           </>
         ) : (
-          <span className="font-semibold text-accent">Таны захиалгад хүргэлт үнэгүй</span>
+          <span className="font-semibold text-accent-ink">Таны захиалгад хүргэлт үнэгүй</span>
         )}
       </p>
       <div
@@ -123,7 +123,7 @@ function FreeShippingProgress({ subtotal, threshold }: { subtotal: number; thres
         className="h-2 overflow-hidden rounded-full bg-surface-2"
       >
         <div
-          className="h-full rounded-full bg-accent transition-[width] duration-[var(--duration-slow)]"
+          className="h-full rounded-full bg-accent-ink transition-[width] duration-[var(--duration-slow)]"
           style={{ width: `${percent}%` }}
         />
       </div>

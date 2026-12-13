@@ -36,7 +36,10 @@ const COLORS = [
   { name: 'fg', className: 'bg-fg' },
   { name: 'fg-muted', className: 'bg-fg-muted' },
   { name: 'accent', className: 'bg-accent' },
+  { name: 'accent-ink', className: 'bg-accent-ink' },
+  { name: 'primary', className: 'bg-primary' },
   { name: 'sale', className: 'bg-sale' },
+  { name: 'sale-ink', className: 'bg-sale-ink' },
 ]
 
 const RADII = ['rounded-sm', 'rounded-md', 'rounded-lg', 'rounded-xl', 'rounded-full']
@@ -245,7 +248,7 @@ export default function StyleguidePage() {
       </Section>
 
       <Section title="Container">
-        <div className="rounded-lg border border-dashed border-accent/50 p-4 text-sm text-fg-muted">
+        <div className="rounded-lg border border-dashed border-accent-ink/50 p-4 text-sm text-fg-muted">
           Энэ хуудас бүхэлдээ Container дотор (max-w 80rem, хажуугийн зай clamp(1rem, 4vw, 2rem)).
         </div>
       </Section>

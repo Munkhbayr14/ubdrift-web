@@ -28,7 +28,7 @@ export function Logo({ shopName, logo }: LogoProps) {
       ) : (
         <span className="font-display text-lg font-bold tracking-tight uppercase">
           {shopName}
-          <span className="text-accent" aria-hidden="true">
+          <span className="text-accent-ink" aria-hidden="true">
             .
           </span>
         </span>

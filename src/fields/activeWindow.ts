@@ -48,6 +48,23 @@ export const activeWindowFields: Field[] = [
   },
 ]
 
+type ActiveWindow = {
+  isActive?: boolean | null
+  startsAt?: string | null
+  endsAt?: string | null
+}
+
+/**
+ * activeNowWhere-ийн JS хувилбар. Кэшэд бүх идэвхтэй бичлэгийг хадгалж, хугацааг хүсэлт бүрт
+ * шалгана: ингэснээр баннер, хямдрал товлосон мөчдөө эхэлж/дуусна (кэш шинэчлэгдэхийг хүлээхгүй).
+ */
+export function isActiveNow(item: ActiveWindow, now: Date = new Date()): boolean {
+  if (!item.isActive) return false
+  const time = now.getTime()
+  if (item.startsAt && new Date(item.startsAt).getTime() > time) return false
+  return !(item.endsAt && new Date(item.endsAt).getTime() < time)
+}
+
 /** `now` мөчид идэвхтэй бичлэгүүдийн query (access болон local API-д). */
 export function activeNowWhere(now: Date = new Date()): Where {
   const iso = now.toISOString()

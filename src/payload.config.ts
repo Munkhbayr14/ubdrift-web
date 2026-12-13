@@ -16,7 +16,9 @@ import { Orders } from './collections/Orders'
 import { Products } from './collections/Products'
 import { Testimonials } from './collections/Testimonials'
 import { Users } from './collections/Users'
+import { HomePage } from './globals/HomePage'
 import { SiteSettings } from './globals/SiteSettings'
+import { adminTranslations } from './lib/admin-translations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -71,15 +73,19 @@ const cloudflare =
 export default buildConfig({
   admin: {
     user: Users.slug,
+    dateFormat: 'yyyy.MM.dd HH:mm',
+    meta: { titleSuffix: ' — UB Drift' },
+    components: { beforeDashboard: ['@/components/admin/Dashboard#Dashboard'] },
     importMap: {
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Products, Categories, Discounts, Orders, Banners, Testimonials, Media, Users],
-  globals: [SiteSettings],
+  collections: [Orders, Products, Categories, Discounts, Banners, Testimonials, Media, Users],
+  globals: [HomePage, SiteSettings],
   // `pnpm seed`: local DB-д жишээ өгөгдөл (src/seed). Script нь зөвхөн CLI-аас import хийгдэнэ.
   bin: [{ key: 'seed', scriptPath: path.resolve(dirname, 'seed/index.ts') }],
   editor: lexicalEditor(),
+  i18n: { translations: { en: adminTranslations } },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

@@ -3,6 +3,7 @@ import type { Access, CollectionConfig } from 'payload'
 import { isAdmin } from '@/access'
 import { activeNowWhere, activeWindowFields } from '@/fields/activeWindow'
 import { integerField } from '@/fields/integer'
+import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
 
 /** Нийтэд зөвхөн одоо идэвхтэй хямдрал. */
 const readActiveOrAdmin: Access = ({ req }) => (req.user ? true : activeNowWhere())
@@ -33,6 +34,7 @@ export const Discounts: CollectionConfig = {
     update: isAdmin,
     delete: isAdmin,
   },
+  hooks: revalidateCollectionHooks,
   fields: [
     {
       name: 'name',

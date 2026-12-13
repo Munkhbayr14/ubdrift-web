@@ -67,10 +67,10 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    orders: Order;
     products: Product;
     categories: Category;
     discounts: Discount;
-    orders: Order;
     banners: Banner;
     testimonials: Testimonial;
     media: Media;
@@ -82,10 +82,10 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    orders: OrdersSelect<false> | OrdersSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     discounts: DiscountsSelect<false> | DiscountsSelect<true>;
-    orders: OrdersSelect<false> | OrdersSelect<true>;
     banners: BannersSelect<false> | BannersSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -100,9 +100,11 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
+    'home-page': HomePage;
     'site-settings': SiteSetting;
   };
   globalsSelect: {
+    'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
@@ -135,6 +137,81 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders".
+ */
+export interface Order {
+  id: number;
+  orderNumber: string;
+  status: 'pending_payment' | 'paid' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
+  /**
+   * Зөвхөн admin харна
+   */
+  adminNote?: string | null;
+  /**
+   * Захиалга үүсэх үеийн хуулбар (snapshot)
+   */
+  items: {
+    productId: number;
+    title: string;
+    scale?: string | null;
+    unitPrice: number;
+    discountedUnitPrice: number;
+    qty: number;
+    image?: string | null;
+    id?: string | null;
+  }[];
+  subtotal: number;
+  discountTotal: number;
+  deliveryFee: number;
+  total: number;
+  customer: {
+    name: string;
+    phone: string;
+    district?:
+      | (
+          | 'baganuur'
+          | 'bagakhangai'
+          | 'bayangol'
+          | 'bayanzurkh'
+          | 'nalaikh'
+          | 'songinokhairkhan'
+          | 'sukhbaatar'
+          | 'khan-uul'
+          | 'chingeltei'
+        )
+      | null;
+    address?: string | null;
+    note?: string | null;
+  };
+  deliveryMethod: 'ub_delivery' | 'countryside' | 'pickup';
+  qpayInvoiceId?: string | null;
+  /**
+   * Төлбөрийн хуудсанд: QR, банкны deeplink, хугацаа (lib/orders/invoice.ts)
+   */
+  qpayInvoice?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  paidAt?: string | null;
+  paymentRaw?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
 export interface Product {
@@ -144,8 +221,17 @@ export interface Product {
    * Хоосон үлдээвэл нэрээс автоматаар үүснэ. Жишээ: toyota-ae86
    */
   slug: string;
+  /**
+   * Зөвхөн "Нийтлэгдсэн" машин сайтад харагдана
+   */
   status: 'draft' | 'published';
+  /**
+   * Нүүр хуудасны "Онцлох" хэсэгт
+   */
   isFeatured?: boolean | null;
+  /**
+   * Нүүр хуудасны "Шинэ" хэсэгт, "Шинэ" тэмдэгтэй
+   */
   isNew?: boolean | null;
   sku: string;
   category: number | Category;
@@ -266,81 +352,8 @@ export interface Discount {
   createdAt: string;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "orders".
- */
-export interface Order {
-  id: number;
-  orderNumber: string;
-  status: 'pending_payment' | 'paid' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
-  /**
-   * Зөвхөн admin харна
-   */
-  adminNote?: string | null;
-  /**
-   * Захиалга үүсэх үеийн хуулбар (snapshot)
-   */
-  items: {
-    productId: number;
-    title: string;
-    scale?: string | null;
-    unitPrice: number;
-    discountedUnitPrice: number;
-    qty: number;
-    image?: string | null;
-    id?: string | null;
-  }[];
-  subtotal: number;
-  discountTotal: number;
-  deliveryFee: number;
-  total: number;
-  customer: {
-    name: string;
-    phone: string;
-    district?:
-      | (
-          | 'baganuur'
-          | 'bagakhangai'
-          | 'bayangol'
-          | 'bayanzurkh'
-          | 'nalaikh'
-          | 'songinokhairkhan'
-          | 'sukhbaatar'
-          | 'khan-uul'
-          | 'chingeltei'
-        )
-      | null;
-    address?: string | null;
-    note?: string | null;
-  };
-  deliveryMethod: 'ub_delivery' | 'countryside' | 'pickup';
-  qpayInvoiceId?: string | null;
-  /**
-   * Төлбөрийн хуудсанд: QR, банкны deeplink, хугацаа (lib/orders/invoice.ts)
-   */
-  qpayInvoice?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  paidAt?: string | null;
-  paymentRaw?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
+ * Нүүр хуудасны хамгийн дээд зураг/видео. Олон баннер идэвхтэй бол ээлжлэн харагдана. Зураг 1920×900 орчим, гар утсанд 900×1200 орчим байвал тохиромжтой.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
  */
@@ -380,6 +393,8 @@ export interface Banner {
   createdAt: string;
 }
 /**
+ * Худалдан авагчийн сэтгэгдэл. "Нүүр хуудсанд харуулах"-ыг чагталбал нүүрт, машин сонговол тэр машины хуудсанд харагдана.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials".
  */
@@ -390,6 +405,9 @@ export interface Testimonial {
   rating: number;
   avatar?: (number | null) | Media;
   product?: (number | null) | Product;
+  /**
+   * Чагтлаагүй бол нүүр хуудсанд гарахгүй
+   */
   showOnHome?: boolean | null;
   /**
    * Бага тоо түрүүнд харагдана
@@ -450,6 +468,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'orders';
+        value: number | Order;
+      } | null)
+    | ({
         relationTo: 'products';
         value: number | Product;
       } | null)
@@ -460,10 +482,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'discounts';
         value: number | Discount;
-      } | null)
-    | ({
-        relationTo: 'orders';
-        value: number | Order;
       } | null)
     | ({
         relationTo: 'banners';
@@ -522,6 +540,47 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "orders_select".
+ */
+export interface OrdersSelect<T extends boolean = true> {
+  orderNumber?: T;
+  status?: T;
+  adminNote?: T;
+  items?:
+    | T
+    | {
+        productId?: T;
+        title?: T;
+        scale?: T;
+        unitPrice?: T;
+        discountedUnitPrice?: T;
+        qty?: T;
+        image?: T;
+        id?: T;
+      };
+  subtotal?: T;
+  discountTotal?: T;
+  deliveryFee?: T;
+  total?: T;
+  customer?:
+    | T
+    | {
+        name?: T;
+        phone?: T;
+        district?: T;
+        address?: T;
+        note?: T;
+      };
+  deliveryMethod?: T;
+  qpayInvoiceId?: T;
+  qpayInvoice?: T;
+  paidAt?: T;
+  paymentRaw?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -587,47 +646,6 @@ export interface DiscountsSelect<T extends boolean = true> {
   isActive?: T;
   startsAt?: T;
   endsAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "orders_select".
- */
-export interface OrdersSelect<T extends boolean = true> {
-  orderNumber?: T;
-  status?: T;
-  adminNote?: T;
-  items?:
-    | T
-    | {
-        productId?: T;
-        title?: T;
-        scale?: T;
-        unitPrice?: T;
-        discountedUnitPrice?: T;
-        qty?: T;
-        image?: T;
-        id?: T;
-      };
-  subtotal?: T;
-  discountTotal?: T;
-  deliveryFee?: T;
-  total?: T;
-  customer?:
-    | T
-    | {
-        name?: T;
-        phone?: T;
-        district?: T;
-        address?: T;
-        note?: T;
-      };
-  deliveryMethod?: T;
-  qpayInvoiceId?: T;
-  qpayInvoice?: T;
-  paidAt?: T;
-  paymentRaw?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -748,6 +766,47 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Баннер үргэлж хамгийн дээр байна. Доорх хэсгүүдийг чирж дарааллыг нь солино, унтрааж нууна. Агуулгагүй хэсэг сайтад өөрөө нуугдана.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page".
+ */
+export interface HomePage {
+  id: number;
+  /**
+   * Онцлох, шинэ машиныг "Машинууд" дотор, хямдралыг "Хямдралууд" дотор тэмдэглэнэ.
+   */
+  sections?:
+    | {
+        type: 'featured' | 'new' | 'sale' | 'categories' | 'advantages' | 'testimonials' | 'cta';
+        title: string;
+        subtitle?: string | null;
+        isActive?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  advantages?:
+    | {
+        icon: 'truck' | 'shield' | 'wrench' | 'qr' | 'star' | 'phone';
+        title: string;
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Гарчгийг "Хэсгүүд" дотроос өөрчилнө
+   */
+  cta?: {
+    label?: string | null;
+    /**
+     * Жишээ: /cars эсвэл https://...
+     */
+    link?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
@@ -760,6 +819,9 @@ export interface SiteSetting {
   socialLinks?:
     | {
         platform: 'facebook' | 'instagram' | 'tiktok' | 'youtube';
+        /**
+         * Жишээ: https://facebook.com/ubdrift
+         */
         url: string;
         id?: string | null;
       }[]
@@ -798,6 +860,38 @@ export interface SiteSetting {
   };
   updatedAt?: string | null;
   createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home-page_select".
+ */
+export interface HomePageSelect<T extends boolean = true> {
+  sections?:
+    | T
+    | {
+        type?: T;
+        title?: T;
+        subtitle?: T;
+        isActive?: T;
+        id?: T;
+      };
+  advantages?:
+    | T
+    | {
+        icon?: T;
+        title?: T;
+        text?: T;
+        id?: T;
+      };
+  cta?:
+    | T
+    | {
+        label?: T;
+        link?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -96,7 +96,7 @@ function CartLineItem({ item, line, messages, onNavigate }: CartLineItemProps) {
           <div className="min-w-0">
             <p className="leading-snug font-semibold">
               {href ? (
-                <Link href={href} onClick={onNavigate} className="hover:text-accent">
+                <Link href={href} onClick={onNavigate} className="hover:text-accent-ink">
                   {title}
                 </Link>
               ) : (
@@ -107,7 +107,7 @@ function CartLineItem({ item, line, messages, onNavigate }: CartLineItemProps) {
               <p className="mt-0.5 text-xs text-fg-muted">
                 {line.scale}
                 {line.available && line.discountLabel ? (
-                  <span className="font-semibold text-sale"> · {line.discountLabel}</span>
+                  <span className="font-semibold text-sale-ink"> · {line.discountLabel}</span>
                 ) : null}
               </p>
             ) : null}
@@ -144,7 +144,7 @@ function CartLineItem({ item, line, messages, onNavigate }: CartLineItemProps) {
         )}
 
         {messages.length > 0 ? (
-          <ul className="flex flex-col gap-1 text-xs font-medium text-sale">
+          <ul className="flex flex-col gap-1 text-xs font-medium text-sale-ink">
             {messages.map((message) => (
               <li key={message}>{message}</li>
             ))}

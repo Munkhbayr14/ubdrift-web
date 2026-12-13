@@ -5,23 +5,23 @@ import { notFound } from 'next/navigation'
 
 import { DeliveryInfo } from '@/components/shop/DeliveryInfo'
 import { Gallery, type GallerySlide } from '@/components/shop/Gallery'
-import { ProductCard } from '@/components/shop/ProductCard'
+import { ProductGrid } from '@/components/shop/ProductGrid'
 import { PurchasePanel } from '@/components/shop/PurchasePanel'
 import { StockStatus } from '@/components/shop/StockStatus'
+import { TestimonialCard } from '@/components/shop/TestimonialCard'
 import { Badge } from '@/components/ui/Badge'
 import { Container } from '@/components/ui/Container'
-import { StarIcon } from '@/components/ui/icons'
 import { Price } from '@/components/ui/Price'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import {
   asCategory,
-  asMedia,
   getCatalog,
   getProductBySlug,
   getProductTestimonials,
   pickRelatedProducts,
 } from '@/lib/catalog'
 import { formatMoney } from '@/lib/format'
+import { asMedia } from '@/lib/media'
 import { resolveProductPrice } from '@/lib/pricing'
 import { getSiteSettings } from '@/lib/site-settings'
 import { getSiteOrigin } from '@/lib/site-url'
@@ -200,7 +200,7 @@ export default async function CarPage({ params }: CarPageProps) {
               <div className="flex flex-col gap-2">
                 <Price price={pricing.price} finalPrice={pricing.finalPrice} size="lg" />
                 {pricing.discountAmount > 0 ? (
-                  <p className="text-sm font-semibold text-sale">
+                  <p className="text-sm font-semibold text-sale-ink">
                     Хэмнэлт: {formatMoney(pricing.discountAmount)}
                   </p>
                 ) : null}
@@ -286,7 +286,7 @@ export default async function CarPage({ params }: CarPageProps) {
                     >
                       <span
                         aria-hidden="true"
-                        className="size-1.5 shrink-0 rounded-full bg-accent"
+                        className="size-1.5 shrink-0 rounded-full bg-accent-ink"
                       />
                       {row.item}
                     </li>
@@ -302,24 +302,8 @@ export default async function CarPage({ params }: CarPageProps) {
             <SectionHeading id="reviews-heading" title="Худалдан авагчдын сэтгэгдэл" />
             <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {testimonials.map((testimonial) => (
-                <li
-                  key={testimonial.id}
-                  className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-5"
-                >
-                  <p
-                    role="img"
-                    className="flex gap-0.5 text-accent"
-                    aria-label={`5-аас ${testimonial.rating} од`}
-                  >
-                    {Array.from({ length: 5 }, (_, i) => (
-                      <StarIcon
-                        key={i}
-                        className={i < testimonial.rating ? 'size-4' : 'size-4 text-line-strong'}
-                      />
-                    ))}
-                  </p>
-                  <blockquote className="flex-1 text-pretty">{testimonial.text}</blockquote>
-                  <p className="text-sm font-semibold">{testimonial.name}</p>
+                <li key={testimonial.id} className="flex">
+                  <TestimonialCard testimonial={testimonial} />
                 </li>
               ))}
             </ul>
@@ -337,13 +321,7 @@ export default async function CarPage({ params }: CarPageProps) {
                   : undefined
               }
             />
-            <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {related.map((item) => (
-                <li key={item.id} className="flex">
-                  <ProductCard product={item} className="w-full" />
-                </li>
-              ))}
-            </ul>
+            <ProductGrid products={related} className="mt-6" />
           </section>
         ) : null}
       </Container>

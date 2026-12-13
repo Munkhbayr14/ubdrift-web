@@ -30,7 +30,7 @@ export function MobileFilters({ total, ...filterProps }: MobileFiltersProps) {
         <FilterIcon />
         Шүүлтүүр
         {activeCount > 0 ? (
-          <span className="flex size-5 items-center justify-center rounded-full bg-accent text-xs font-bold text-accent-fg">
+          <span className="flex size-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-fg">
             {activeCount}
             <span className="sr-only"> идэвхтэй</span>
           </span>

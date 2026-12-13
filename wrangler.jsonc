@@ -22,6 +22,13 @@
       "database_name": "ubdrift-web",
       "remote": true,
     },
+    // OpenNext-ийн кэшийн tag-ууд. Үндсэн DB-тэй ижил (зөвхөн `revalidations` хүснэгт нэмэгдэнэ,
+    // deploy хийхэд opennextjs-cloudflare өөрөө үүсгэнэ).
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_id": "DATABASE_ID",
+      "database_name": "ubdrift-web",
+    },
   ],
   "services": [
     // The service should match the "name" of your worker
@@ -35,11 +42,11 @@
       "binding": "R2",
       "bucket_name": "ubdrift-media",
     },
-    // Create a R2 binding with the binding name "NEXT_INC_CACHE_R2_BUCKET"
-    // {
-    //   "binding": "NEXT_INC_CACHE_R2_BUCKET",
-    //   "bucket_name": "<BUCKET_NAME>",
-    // },
+    // OpenNext-ийн data cache (bucket-ийг deploy-оос өмнө үүсгэнэ, README)
+    {
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "ubdrift-cache",
+    },
   ],
 
   // Here's how to configure an additional environment

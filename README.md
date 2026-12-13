@@ -57,16 +57,32 @@ Dev горимд Payload DB schema-г автоматаар push хийнэ (migr
 
 ## Cloudflare binding-ууд (`wrangler.jsonc`)
 
-| Binding  | Төрөл         | Нөөцийн нэр         | Хэрэглээ                                                                                             |
-| -------- | ------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
-| `D1`     | D1 database   | `ubdrift-web`       | Payload-ийн бүх өгөгдөл. `src/payload.config.ts` → `sqliteD1Adapter({ binding: cloudflare.env.D1 })` |
-| `R2`     | R2 bucket     | `ubdrift-media`     | `media` collection-ийн файлууд. `src/payload.config.ts` → `r2Storage({ bucket: cloudflare.env.R2 })` |
-| `ASSETS` | Static assets | `.open-next/assets` | OpenNext-ийн статик файлууд                                                                          |
+| Binding                    | Төрөл         | Нөөцийн нэр         | Хэрэглээ                                                                                             |
+| -------------------------- | ------------- | ------------------- | ---------------------------------------------------------------------------------------------------- |
+| `D1`                       | D1 database   | `ubdrift-web`       | Payload-ийн бүх өгөгдөл. `src/payload.config.ts` → `sqliteD1Adapter({ binding: cloudflare.env.D1 })` |
+| `R2`                       | R2 bucket     | `ubdrift-media`     | `media` collection-ийн файлууд. `src/payload.config.ts` → `r2Storage({ bucket: cloudflare.env.R2 })` |
+| `ASSETS`                   | Static assets | `.open-next/assets` | OpenNext-ийн статик файлууд                                                                          |
+| `NEXT_INC_CACHE_R2_BUCKET` | R2 bucket     | `ubdrift-cache`     | Дэлгүүрийн data cache-ийн утгууд (OpenNext)                                                          |
+| `NEXT_TAG_CACHE_D1`        | D1 database   | `ubdrift-web`       | Кэш шинэчлэх тэмдэглэл (`revalidations` хүснэгт, deploy өөрөө үүсгэнэ)                               |
 
 Binding-ийн **нэрийг** (`D1`, `R2`) код ашигладаг тул солихгүй. Нөөцийн нэр (`database_name`, `bucket_name`) болон
 `database_id`-г өөрийн Cloudflare бүртгэлийн утгаар солино. `cloudflare-env.d.ts` нь `pnpm generate:types:cloudflare`-аар үүсдэг.
 
 Staging орчин хэрэгтэй бол `wrangler.jsonc` доторх `env.staging` жишээг нээгээд `CLOUDFLARE_ENV=staging pnpm run deploy`.
+
+## Дэлгүүрийг admin-аас удирдах
+
+| Сайт дээр                                                             | Admin цэс                           |
+| --------------------------------------------------------------------- | ----------------------------------- |
+| Нүүрний баннер (зураг/видео, гар утасны хувилбар, дараалал, хугацаа)  | Нүүр хуудас → Баннерууд             |
+| Нүүрний хэсгүүдийн дараалал, гарчиг, нуух; давуу талууд; доод уриалга | Нүүр хуудас → Нүүр хуудасны хэсгүүд |
+| Сэтгэгдэл ("Нүүр хуудсанд харуулах"-ыг чагтална)                      | Нүүр хуудас → Сэтгэгдлүүд           |
+| Онцлох, шинэ машин                                                    | Дэлгүүр → Машинууд                  |
+| Хямдрал                                                               | Дэлгүүр → Хямдралууд                |
+| Утас, хаяг, лого, зарлал, хүргэлтийн үнэ                              | Систем → Тохиргоо                   |
+
+Хоосон хэсэг сайтад өөрөө нуугдана. Нийтийн өгөгдлийг `storefront` tag-аар кэшилдэг бөгөөд admin-д хадгалах, устгах бүрт
+шууд шинэчилнэ (`src/hooks/revalidateStorefront.ts`). Үнэ, хямдралын хугацааг request бүрт тооцно; сагс, checkout кэш ашиглахгүй.
 
 ## Media ба upload
 
@@ -86,8 +102,14 @@ Production дээр нууц утгыг **зөвхөн** `wrangler secret`-ээ�
 pnpm wrangler secret put PAYLOAD_SECRET
 pnpm wrangler secret put QPAY_USERNAME
 pnpm wrangler secret put QPAY_PASSWORD
-# ... бусад QPAY_* (QPay интеграцийн фаз дээр хэрэглэгдэнэ)
+pnpm wrangler secret put QPAY_BASE_URL         # sandbox: https://merchant-sandbox.qpay.mn
+pnpm wrangler secret put QPAY_INVOICE_CODE
+pnpm wrangler secret put QPAY_CALLBACK_URL     # https://<домэйн>/api/qpay/callback
+pnpm wrangler secret put QPAY_CALLBACK_SECRET  # openssl rand -hex 32
 ```
+
+QPay нь callback-ийг интернэтээс дууддаг тул локал сервер рүү ирэхгүй. Төлбөрийн хуудас төлөвөө тогтмол асууж,
+сервер `payment/check`-ээр өөрөө шалгадаг тул callback ирээгүй ч төлсөн захиалга "төлөгдсөн" болно.
 
 ## Seed (жишээ өгөгдөл)
 
@@ -95,7 +117,7 @@ pnpm wrangler secret put QPAY_PASSWORD
 
 - Ангилал, машин, хямдрал, баннер, сэтгэгдлийн аль нэг нь хоосон биш бол юу ч хийлгүй зогсоно.
 - Видео баннер нь `seed-assets/banner.mp4` байгаа үед л үүснэ (файлыг өөрөө тавина).
-- Дахин seed хийх бол цэвэр DB-ээс эхэл: `.wrangler/`-ийг устгаад `pnpm migrate && pnpm seed`. Ингэвэл admin хэрэглэгч ч устана.
+- Дахин seed хийх бол цэвэр DB-ээс эхэл: `.wrangler/`-ийг устгаад `pnpm seed` (schema-г өөрөө push хийнэ; урьдчилж `pnpm migrate` хийвэл алдаа гарна). Ингэвэл admin хэрэглэгч ч устана.
 - `pnpm dev` ажиллаж байх үед `.wrangler/`-ийг бүү устга.
 
 ## D1 migration
@@ -126,7 +148,8 @@ Dev горимын schema push болон migration-ийг нэг локал DB 
 pnpm wrangler login
 pnpm wrangler d1 create ubdrift-web          # гарсан database_id-г wrangler.jsonc-д тавь
 pnpm wrangler r2 bucket create ubdrift-media
-pnpm wrangler secret put PAYLOAD_SECRET
+pnpm wrangler r2 bucket create ubdrift-cache
+pnpm wrangler secret put PAYLOAD_SECRET       # QPAY_*-ийг дээрх жагсаалтаар
 pnpm run deploy
 ```
 

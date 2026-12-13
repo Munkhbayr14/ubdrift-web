@@ -1,6 +1,7 @@
 import * as migration_20260918_151419_initial from './20260918_151419_initial';
 import * as migration_20261211_110916_shop_collections from './20261211_110916_shop_collections';
 import * as migration_20261212_030509_order_qpay_invoice from './20261212_030509_order_qpay_invoice';
+import * as migration_20261212_161902_home_page from './20261212_161902_home_page';
 
 export const migrations = [
   {
@@ -16,6 +17,11 @@ export const migrations = [
   {
     up: migration_20261212_030509_order_qpay_invoice.up,
     down: migration_20261212_030509_order_qpay_invoice.down,
-    name: '20261212_030509_order_qpay_invoice'
+    name: '20261212_030509_order_qpay_invoice',
+  },
+  {
+    up: migration_20261212_161902_home_page.up,
+    down: migration_20261212_161902_home_page.down,
+    name: '20261212_161902_home_page'
   },
 ];

@@ -3,6 +3,8 @@ import type { Access, CollectionConfig } from 'payload'
 import { isAdmin } from '@/access'
 import { activeNowWhere, activeWindowFields } from '@/fields/activeWindow'
 import { integerField } from '@/fields/integer'
+import { linkField } from '@/fields/link'
+import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
 
 /** Нийтэд зөвхөн одоо идэвхтэй баннер. */
 const readActiveOrAdmin: Access = ({ req }) => (req.user ? true : activeNowWhere())
@@ -13,9 +15,12 @@ export const Banners: CollectionConfig = {
   slug: 'banners',
   labels: { singular: 'Баннер', plural: 'Баннерууд' },
   admin: {
-    group: 'Агуулга',
+    group: 'Нүүр хуудас',
+    description:
+      'Нүүр хуудасны хамгийн дээд зураг/видео. Олон баннер идэвхтэй бол ээлжлэн харагдана. Зураг 1920×900 орчим, гар утсанд 900×1200 орчим байвал тохиромжтой.',
+    preview: () => '/',
     useAsTitle: 'heading',
-    defaultColumns: ['heading', 'type', 'isActive', 'order', 'startsAt', 'endsAt'],
+    defaultColumns: ['heading', 'media', 'type', 'isActive', 'order', 'startsAt', 'endsAt'],
   },
   defaultSort: 'order',
   access: {
@@ -24,6 +29,7 @@ export const Banners: CollectionConfig = {
     update: isAdmin,
     delete: isAdmin,
   },
+  hooks: revalidateCollectionHooks,
   fields: [
     {
       name: 'type',
@@ -86,12 +92,11 @@ export const Banners: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'ctaLabel', label: 'Товчны текст', type: 'text' },
-        {
+        linkField({
           name: 'ctaLink',
           label: 'Товчны холбоос',
-          type: 'text',
-          admin: { description: 'Жишээ: /cars/toyota-ae86 эсвэл https://...' },
-        },
+          description: 'Жишээ: /cars/toyota-ae86 эсвэл https://...',
+        }),
       ],
     },
     integerField({

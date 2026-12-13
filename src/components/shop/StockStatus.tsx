@@ -13,8 +13,8 @@ export function StockStatus({ stock, className }: StockStatusProps) {
     stock <= 0
       ? { dot: 'bg-fg-muted', text: 'text-fg-muted', label: 'Дууссан' }
       : stock <= LOW_STOCK_THRESHOLD
-        ? { dot: 'bg-sale', text: 'text-sale', label: `Цөөхөн үлдсэн: ${stock} ширхэг` }
-        : { dot: 'bg-accent', text: 'text-fg-muted', label: 'Бэлэн байгаа' }
+        ? { dot: 'bg-sale', text: 'text-sale-ink', label: `Цөөхөн үлдсэн: ${stock} ширхэг` }
+        : { dot: 'bg-accent-ink', text: 'text-fg-muted', label: 'Бэлэн байгаа' }
 
   return (
     <p className={cn('flex items-center gap-2 text-sm font-medium', tone.text, className)}>

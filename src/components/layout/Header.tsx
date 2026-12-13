@@ -7,6 +7,7 @@ import { CartButton } from './CartButton'
 import { Logo } from './Logo'
 import { MobileMenu } from './MobileMenu'
 import { SearchButton } from './SearchButton'
+import { ThemeToggle } from './ThemeToggle'
 import { NAV_LINKS } from './nav'
 
 type HeaderProps = {
@@ -37,6 +38,7 @@ export function Header({ shopName, logo, phone }: HeaderProps) {
         </nav>
         <div className="ml-auto flex items-center gap-1 -mr-2">
           <SearchButton />
+          <ThemeToggle />
           <CartButton />
         </div>
       </Container>

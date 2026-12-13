@@ -3,7 +3,9 @@
 // Runtime types generated with workerd@1.20260730.1 2025-08-15 global_fetch_strictly_public,nodejs_compat
 interface __BaseEnv_CloudflareEnv {
   R2: R2Bucket
+  NEXT_INC_CACHE_R2_BUCKET: R2Bucket
   D1: D1Database
+  NEXT_TAG_CACHE_D1: D1Database
   ASSETS: Fetcher
 }
 declare namespace Cloudflare {

@@ -1,32 +1,13 @@
 import Link from 'next/link'
-import type { ComponentType, SVGProps } from 'react'
 
 import { Container } from '@/components/ui/Container'
-import {
-  FacebookIcon,
-  InstagramIcon,
-  MapPinIcon,
-  PhoneIcon,
-  TikTokIcon,
-  YouTubeIcon,
-} from '@/components/ui/icons'
+import { MapPinIcon, PhoneIcon } from '@/components/ui/icons'
 import { formatPhone } from '@/lib/format'
 import type { SiteSetting } from '@/payload-types'
 
 import { Logo } from './Logo'
 import { NAV_LINKS } from './nav'
-
-type SocialPlatform = NonNullable<SiteSetting['socialLinks']>[number]['platform']
-
-const SOCIAL: Record<
-  SocialPlatform,
-  { label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> }
-> = {
-  facebook: { label: 'Facebook', Icon: FacebookIcon },
-  instagram: { label: 'Instagram', Icon: InstagramIcon },
-  tiktok: { label: 'TikTok', Icon: TikTokIcon },
-  youtube: { label: 'YouTube', Icon: YouTubeIcon },
-}
+import { SocialLinks } from './SocialLinks'
 
 const headingClass = 'mb-4 text-xs font-bold tracking-[0.2em] text-fg-muted uppercase'
 
@@ -57,7 +38,7 @@ export function Footer({ shopName, logo, phone, address, socialLinks }: FooterPr
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="inline-flex min-h-10 items-center text-sm transition-colors hover:text-accent"
+                  className="inline-flex min-h-10 items-center text-sm transition-colors hover:text-accent-ink"
                 >
                   {link.label}
                 </Link>
@@ -75,7 +56,7 @@ export function Footer({ shopName, logo, phone, address, socialLinks }: FooterPr
                 <li>
                   <a
                     href={`tel:${phone}`}
-                    className="inline-flex min-h-10 items-center gap-3 transition-colors hover:text-accent"
+                    className="inline-flex min-h-10 items-center gap-3 transition-colors hover:text-accent-ink"
                   >
                     <PhoneIcon className="size-5 shrink-0 text-fg-muted" />
                     <span className="tabular-nums">{formatPhone(phone)}</span>
@@ -90,24 +71,7 @@ export function Footer({ shopName, logo, phone, address, socialLinks }: FooterPr
               ) : null}
             </ul>
             {socialLinks && hasSocial ? (
-              <ul className="mt-4 -ml-3 flex gap-1" aria-label="Сошиал хуудсууд">
-                {socialLinks.map(({ id, platform, url }) => {
-                  const { label, Icon } = SOCIAL[platform]
-                  return (
-                    <li key={id ?? url}>
-                      <a
-                        href={url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={label}
-                        className="flex size-11 items-center justify-center rounded-md text-fg-muted transition-colors hover:bg-surface-2 hover:text-fg"
-                      >
-                        <Icon className="size-5" />
-                      </a>
-                    </li>
-                  )
-                })}
-              </ul>
+              <SocialLinks links={socialLinks} className="mt-4 -ml-3" />
             ) : null}
           </div>
         ) : null}

@@ -214,7 +214,7 @@ function Checkbox({
         value="1"
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="size-5 shrink-0 cursor-pointer rounded-sm accent-accent"
+        className="size-5 shrink-0 cursor-pointer rounded-sm accent-accent-ink"
       />
       {label}
     </label>

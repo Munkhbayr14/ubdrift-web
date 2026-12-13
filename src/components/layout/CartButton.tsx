@@ -30,7 +30,7 @@ export function CartButton() {
       {visibleCount > 0 ? (
         <span
           aria-hidden="true"
-          className="absolute top-1 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-accent-fg tabular-nums"
+          className="absolute top-1 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-fg tabular-nums"
         >
           {visibleCount > 99 ? '99+' : visibleCount}
         </span>

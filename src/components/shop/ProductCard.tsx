@@ -13,10 +13,17 @@ type ProductCardProps = {
   product: CatalogProduct
   /** Эхний мөрийн (LCP) зургийг шууд ачаална */
   priority?: boolean
+  /** Том карт: 2×2 нүдийг дүүргэнэ (нүүр хуудасны эхний онцлох машин) */
+  lead?: boolean
   className?: string
 }
 
-export function ProductCard({ product, priority = false, className }: ProductCardProps) {
+export function ProductCard({
+  product,
+  priority = false,
+  lead = false,
+  className,
+}: ProductCardProps) {
   const soldOut = product.stock <= 0
   const href = `/cars/${product.slug}`
 
@@ -25,22 +32,27 @@ export function ProductCard({ product, priority = false, className }: ProductCar
       className={cn(
         'group relative flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors hover:border-line-strong',
         // Холбоос focus авахад бүх карт тодорно
-        'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent',
+        'has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-accent-ink',
         className,
       )}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-surface-2">
+      <div
+        className={cn(
+          'relative aspect-[4/3] overflow-hidden bg-surface-2',
+          lead && 'lg:aspect-auto lg:min-h-0 lg:flex-1',
+        )}
+      >
         {product.image ? (
           <Image
-            src={product.image.url!}
+            src={product.image.url}
             alt={product.image.alt}
-            width={product.image.width ?? 1200}
-            height={product.image.height ?? 900}
+            width={product.image.width}
+            height={product.image.height}
             unoptimized
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : undefined}
             className={cn(
-              'size-full object-cover transition-transform duration-[var(--duration-slow)] group-hover:scale-[1.03]',
+              'absolute inset-0 size-full object-cover transition-transform duration-[var(--duration-slow)] group-hover:scale-[1.03]',
               soldOut && 'opacity-60',
             )}
           />
@@ -57,12 +69,17 @@ export function ProductCard({ product, priority = false, className }: ProductCar
         </div>
       </div>
 
-      <div className="flex flex-1 flex-col gap-3 p-3 sm:p-4">
+      <div className={cn('flex flex-col gap-3 p-3 sm:p-4', lead ? 'lg:p-5' : 'flex-1')}>
         <div>
           <p className="text-xs font-semibold text-fg-muted">
             {[product.categoryName, product.scale].filter(Boolean).join(' · ')}
           </p>
-          <h3 className="mt-1 font-display text-base leading-snug font-semibold text-balance">
+          <h3
+            className={cn(
+              'mt-1 font-display leading-snug font-semibold text-balance',
+              lead ? 'text-lg lg:text-2xl' : 'text-sm sm:text-base',
+            )}
+          >
             {/* Картын бүх талбай дарагдана (::after), товч дээгүүр нь гарна */}
             <Link
               href={href}
@@ -73,7 +90,7 @@ export function ProductCard({ product, priority = false, className }: ProductCar
           </h3>
         </div>
         <div className="mt-auto flex flex-col gap-1">
-          <Price price={product.price} finalPrice={product.finalPrice} />
+          <Price price={product.price} finalPrice={product.finalPrice} size={lead ? 'lg' : 'md'} />
           <StockStatus stock={product.stock} />
         </div>
         <AddToCartButton

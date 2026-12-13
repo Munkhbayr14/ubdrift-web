@@ -1,44 +1,15 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, PlayIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
+import { snapTrackClasses, useSnapTrack } from '@/lib/use-snap-track'
 
 export type GallerySlide =
   | { kind: 'image'; src: string; alt: string; width: number; height: number }
   | { kind: 'video'; src: string; mimeType: string; alt: string; poster?: string }
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
-
-/** Scroll-snap track-ийн идэвхтэй slide болон тийш гүйлгэх функц */
-function useSnapTrack(trackRef: RefObject<HTMLDivElement | null>, count: number) {
-  const [active, setActive] = useState(0)
-
-  const onScroll = () => {
-    const track = trackRef.current
-    if (!track || track.clientWidth === 0) return
-    setActive(Math.min(count - 1, Math.round(track.scrollLeft / track.clientWidth)))
-  }
-
-  const goTo = (index: number, instant = false) => {
-    const track = trackRef.current
-    if (!track) return
-    const target = Math.max(0, Math.min(count - 1, index))
-    track.scrollTo({
-      left: target * track.clientWidth,
-      behavior: instant || prefersReducedMotion() ? 'instant' : 'smooth',
-    })
-  }
-
-  return { active, onScroll, goTo }
-}
-
-const trackClasses =
-  'scrollbar-none flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [&>*]:w-full [&>*]:shrink-0 [&>*]:snap-center'
 
 const arrowClasses =
   'absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-bg/80 text-fg backdrop-blur transition-[opacity,background-color] hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-0'
@@ -78,7 +49,7 @@ export function Gallery({ slides, title }: GalleryProps) {
           onScroll={onScroll}
           aria-roledescription="carousel"
           aria-label={`${title}: зураг, видео`}
-          className={cn(trackClasses, 'aspect-[4/3] rounded-xl border border-line bg-surface')}
+          className={cn(snapTrackClasses, 'aspect-[4/3] rounded-xl border border-line bg-surface')}
         >
           {slides.map((slide, index) => (
             <div
@@ -164,7 +135,7 @@ export function Gallery({ slides, title }: GalleryProps) {
                 aria-current={index === active ? 'true' : undefined}
                 className={cn(
                   'relative block size-16 overflow-hidden rounded-md border-2 bg-surface transition-colors sm:size-20',
-                  index === active ? 'border-accent' : 'border-line hover:border-line-strong',
+                  index === active ? 'border-accent-ink' : 'border-line hover:border-line-strong',
                 )}
               >
                 {slide.kind === 'image' || slide.poster ? (
@@ -226,6 +197,7 @@ function Lightbox({ images, start, onClose }: LightboxProps) {
   return (
     <dialog
       ref={dialogRef}
+      data-theme="dark"
       aria-label="Зураг томоор"
       onClose={onClose}
       onKeyDown={(event) => {
@@ -234,7 +206,7 @@ function Lightbox({ images, start, onClose }: LightboxProps) {
       }}
       className="lightbox fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-black/95 p-0 text-fg"
     >
-      <div ref={trackRef} onScroll={onScroll} className={cn(trackClasses, 'h-full')}>
+      <div ref={trackRef} onScroll={onScroll} className={cn(snapTrackClasses, 'h-full')}>
         {images.map((image) => (
           <div key={image.src} className="flex h-full items-center justify-center p-4 sm:p-12">
             <Image

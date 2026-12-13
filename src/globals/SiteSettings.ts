@@ -2,6 +2,8 @@ import type { GlobalConfig } from 'payload'
 
 import { anyone, isAdmin } from '@/access'
 import { integerField } from '@/fields/integer'
+import { linkField } from '@/fields/link'
+import { revalidateGlobalHooks } from '@/hooks/revalidateStorefront'
 import { UB_DISTRICTS } from '@/lib/districts'
 import { isValidPhone } from '@/lib/phone'
 
@@ -15,6 +17,7 @@ export const SiteSettings: GlobalConfig = {
     read: anyone,
     update: isAdmin,
   },
+  hooks: revalidateGlobalHooks,
   fields: [
     {
       type: 'tabs',
@@ -59,7 +62,12 @@ export const SiteSettings: GlobalConfig = {
                         { label: 'YouTube', value: 'youtube' },
                       ],
                     },
-                    { name: 'url', label: 'URL', type: 'text', required: true },
+                    linkField({
+                      name: 'url',
+                      label: 'URL',
+                      required: true,
+                      description: 'Жишээ: https://facebook.com/ubdrift',
+                    }),
                   ],
                 },
               ],
