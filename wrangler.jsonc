@@ -1,85 +1,94 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "main": ".open-next/worker.js",
-  "name": "ubdrift-web",
-  "compatibility_date": "2025-08-15",
-  "compatibility_flags": [
-    // Enable Node.js API
-    // see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#nodejs-compatibility-flag
-    "nodejs_compat",
-    // Allow to fetch URLs in your app
-    // see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public
-    "global_fetch_strictly_public",
-  ],
-  "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS",
-  },
-  "d1_databases": [
-    {
-      "binding": "D1",
-      "database_id": "DATABASE_ID",
-      "database_name": "ubdrift-web",
-      "remote": true,
-    },
-    // OpenNext-ийн кэшийн tag-ууд. Үндсэн DB-тэй ижил (зөвхөн `revalidations` хүснэгт нэмэгдэнэ,
-    // deploy хийхэд opennextjs-cloudflare өөрөө үүсгэнэ).
-    {
-      "binding": "NEXT_TAG_CACHE_D1",
-      "database_id": "DATABASE_ID",
-      "database_name": "ubdrift-web",
-    },
-  ],
-  "services": [
-    // The service should match the "name" of your worker
-    // {
-    //   "binding": "WORKER_SELF_REFERENCE",
-    //   "service": "ubdrift-web"
-    // },
-  ],
-  "r2_buckets": [
-    {
-      "binding": "R2",
-      "bucket_name": "ubdrift-media",
-    },
-    // OpenNext-ийн data cache (bucket-ийг deploy-оос өмнө үүсгэнэ, README)
-    {
-      "binding": "NEXT_INC_CACHE_R2_BUCKET",
-      "bucket_name": "ubdrift-cache",
-    },
-  ],
-
-  // Here's how to configure an additional environment
-  // It can be deployed with `CLOUDFLARE_ENV=staging pnpm run deploy`
-  // "env": {
-  //   "staging": {
-  //     "name": "ubdrift-web-staging",
-  //     "d1_databases": [
-  //       {
-  //         "binding": "D1",
-  //         "database_id": "DATABASE_ID",
-  //         "database_name": "ubdrift-web-staging",
-  //         "remote": true
-  //       }
-  //     ],
-  //     "services": [
-  //       // The service should match the "name" of your worker
-  //       // {
-  //       //   "binding": "WORKER_SELF_REFERENCE",
-  //       //   "service": "ubdrift-web-staging"
-  //       // },
-  //     ],
-  //     "r2_buckets": [
-  //       {
-  //         "binding": "R2",
-  //         "bucket_name": "ubdrift-media-staging"
-  //       }
-  //       // Create a R2 binding with the binding name "NEXT_INC_CACHE_R2_BUCKET"
-  //       // {
-  //       //   "binding": "NEXT_INC_CACHE_R2_BUCKET",
-  //       //   "bucket_name": "<BUCKET_NAME>",
-  //       // },
-  //     ]
-  //   }
-  // }
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "ubdrift-web",
+	"compatibility_date": "2025-08-15",
+	"compatibility_flags": [
+		// Enable Node.js API
+		// see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#nodejs-compatibility-flag
+		"nodejs_compat",
+		// Allow to fetch URLs in your app
+		// see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public
+		"global_fetch_strictly_public",
+	],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS",
+	},
+	"d1_databases": [
+		{
+			"binding": "D1",
+			"database_id": "22cc2028-25f3-49fa-bafd-c5a05cdf3828",
+			"database_name": "ubdrift-web",
+			"remote": true,
+		},
+		// OpenNext-ийн кэшийн tag-ууд. Үндсэн DB-тэй ижил (зөвхөн `revalidations` хүснэгт нэмэгдэнэ,
+		// deploy хийхэд opennextjs-cloudflare өөрөө үүсгэнэ).
+		{
+			"binding": "NEXT_TAG_CACHE_D1",
+			"database_id": "22cc2028-25f3-49fa-bafd-c5a05cdf3828",
+			"database_name": "ubdrift-web",
+		},
+	],
+	"services": [
+		// The service should match the "name" of your worker
+		// {
+		//   "binding": "WORKER_SELF_REFERENCE",
+		//   "service": "ubdrift-web"
+		// },
+	],
+	"r2_buckets": [
+		{
+			"binding": "R2",
+			"bucket_name": "ubdrift-media",
+		},
+		// OpenNext-ийн data cache (bucket-ийг deploy-оос өмнө үүсгэнэ, README)
+		{
+			"binding": "NEXT_INC_CACHE_R2_BUCKET",
+			"bucket_name": "ubdrift-cache",
+		},
+		{
+			"bucket_name": "ubdrift-media",
+			"binding": "ubdrift_media",
+			"remote": true
+		},
+		{
+			"bucket_name": "ubdrift-cache",
+			"binding": "ubdrift_cache",
+			"remote": true
+		},
+	],
+	// Here's how to configure an additional environment
+	// It can be deployed with `CLOUDFLARE_ENV=staging pnpm run deploy`
+	// "env": {
+	//   "staging": {
+	//     "name": "ubdrift-web-staging",
+	//     "d1_databases": [
+	//       {
+	//         "binding": "D1",
+	//         "database_id": "DATABASE_ID",
+	//         "database_name": "ubdrift-web-staging",
+	//         "remote": true
+	//       }
+	//     ],
+	//     "services": [
+	//       // The service should match the "name" of your worker
+	//       // {
+	//       //   "binding": "WORKER_SELF_REFERENCE",
+	//       //   "service": "ubdrift-web-staging"
+	//       // },
+	//     ],
+	//     "r2_buckets": [
+	//       {
+	//         "binding": "R2",
+	//         "bucket_name": "ubdrift-media-staging"
+	//       }
+	//       // Create a R2 binding with the binding name "NEXT_INC_CACHE_R2_BUCKET"
+	//       // {
+	//       //   "binding": "NEXT_INC_CACHE_R2_BUCKET",
+	//       //   "bucket_name": "<BUCKET_NAME>",
+	//       // },
+	//     ]
+	//   }
+	// }
 }
