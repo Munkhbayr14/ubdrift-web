@@ -14,7 +14,7 @@ type CartSummaryProps = {
   onNavigate?: () => void
 }
 
-/** Дэд дүн, хэмнэлт, "Захиалах". Бүх дүн серверийн quote-оос. */
+/** Барааны дүн (хямдрал хасагдсан), "Захиалах". Дүн серверийн quote-оос. */
 export function CartSummary({ variant, onNavigate }: CartSummaryProps) {
   const { quote, quoteFresh, quoteStatus, refreshQuote } = useCart()
   const canCheckout = quoteFresh && quote !== null && quote.itemCount > 0
@@ -37,21 +37,10 @@ export function CartSummary({ variant, onNavigate }: CartSummaryProps) {
       {quote ? (
         <dl
           aria-busy={!quoteFresh || undefined}
-          className={cn(
-            'flex flex-col gap-2 text-sm transition-opacity',
-            !quoteFresh && 'opacity-60',
-          )}
+          className={cn('text-sm transition-opacity', !quoteFresh && 'opacity-60')}
         >
-          {quote.discountTotal > 0 ? (
-            <div className="flex justify-between gap-4">
-              <dt className="text-fg-muted">Хэмнэлт</dt>
-              <dd className="font-semibold text-sale-ink tabular-nums">
-                −{formatMoney(quote.discountTotal)}
-              </dd>
-            </div>
-          ) : null}
           <div className="flex items-baseline justify-between gap-4">
-            <dt className="font-semibold">Дэд дүн</dt>
+            <dt className="font-semibold">Барааны дүн</dt>
             <dd className="font-display text-xl font-semibold tabular-nums">
               {formatMoney(quote.subtotal)}
             </dd>

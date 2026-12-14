@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { PricingDiscount } from '../pricing'
+import { NO_SCALE } from '../scale'
 import { buildQuote, parseQuoteRequest, type QuoteProduct } from './quote'
 
 const product = (overrides: Partial<QuoteProduct> & Pick<QuoteProduct, 'id'>): QuoteProduct => ({
@@ -101,6 +102,19 @@ describe('buildQuote', () => {
       discountLabel: '-15%',
       image: { url: '/api/media/file/a.png' },
     })
+  })
+
+  it('масштабгүй бараа (сэлбэг) масштабгүйгээр гарна', () => {
+    const quote = buildQuote(
+      [
+        { productId: 1, qty: 1 },
+        { productId: 2, qty: 1 },
+      ],
+      [product({ id: 1 }), product({ id: 2, scale: NO_SCALE })],
+      [],
+      null,
+    )
+    expect(quote.lines.map((l) => l.scale)).toEqual(['1:10', null])
   })
 
   it('үлдэгдэл хүрэлцэхгүй бол тоог багасгаж анхааруулна', () => {

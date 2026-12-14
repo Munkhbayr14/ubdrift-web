@@ -33,7 +33,7 @@ export function DeliveryMethodPicker({
 
   return (
     <fieldset aria-describedby={error ? 'delivery-method-error' : undefined}>
-      <legend className="mb-3 text-sm font-semibold">Хүргэлтийн төрөл</legend>
+      <legend className="sr-only">Хүргэлтийн төрөл</legend>
       <div className="grid gap-3 sm:grid-cols-3">
         {DELIVERY_METHODS.map((method) => (
           <label

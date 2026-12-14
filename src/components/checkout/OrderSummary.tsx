@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn'
 import { formatMoney } from '@/lib/format'
 import { calculateOrderTotal, type DeliveryFee } from '@/lib/pricing'
 
-/** Захиалгын хураангуй: мөрүүд, хямдрал, хүргэлт, нийт. Бараа, үнэ серверийн quote-оос. */
+/** Захиалгын хураангуй: мөрүүд, хүргэлт, нийт. Бараа, үнэ серверийн quote-оос. */
 export function OrderSummary({ delivery }: { delivery: DeliveryFee | null }) {
   const { quote, quoteFresh, warnings } = useCart()
 
@@ -72,14 +72,6 @@ export function OrderSummary({ delivery }: { delivery: DeliveryFee | null }) {
       </Link>
 
       <dl className="flex flex-col gap-2 border-t border-line pt-5 text-sm">
-        {quote.discountTotal > 0 ? (
-          <div className="flex justify-between gap-4">
-            <dt className="text-fg-muted">Хэмнэлт</dt>
-            <dd className="font-semibold text-sale-ink tabular-nums">
-              −{formatMoney(quote.discountTotal)}
-            </dd>
-          </div>
-        ) : null}
         <div className="flex justify-between gap-4">
           <dt className="text-fg-muted">Барааны дүн</dt>
           <dd className="font-semibold tabular-nums">{formatMoney(quote.subtotal)}</dd>

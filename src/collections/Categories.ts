@@ -52,6 +52,9 @@ export const Categories: CollectionConfig = {
       type: 'upload',
       relationTo: 'media',
       filterOptions: { mimeType: { contains: 'image' } },
+      admin: {
+        description: 'Дөрвөлжин зураг хамгийн тохиромжтой. Машин нь голдоо байвал таслагдахгүй.',
+      },
     },
     slugField('name'),
     integerField({

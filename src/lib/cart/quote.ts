@@ -2,6 +2,7 @@ import type { Media, Product } from '@/payload-types'
 
 import { formatMoney } from '../format'
 import { resolveProductPrice, type PricingDiscount } from '../pricing'
+import { visibleScale } from '../scale'
 import { MAX_CART_LINES, MAX_LINE_QTY } from './state'
 
 /*
@@ -107,7 +108,7 @@ function unavailableLine(productId: number, product?: QuoteProduct): QuoteLine {
     stock: 0,
     title: product?.title ?? null,
     slug: product?.slug ?? null,
-    scale: product?.scale ?? null,
+    scale: product ? visibleScale(product.scale) : null,
     image: product ? firstImage(product) : null,
     unitPrice: 0,
     unitFinalPrice: 0,
@@ -178,7 +179,7 @@ export function buildQuote(
       stock: product.stock,
       title: product.title,
       slug: product.slug ?? null,
-      scale: product.scale,
+      scale: visibleScale(product.scale),
       image: firstImage(product),
       unitPrice: pricing.price,
       unitFinalPrice: pricing.finalPrice,

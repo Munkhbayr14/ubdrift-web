@@ -45,18 +45,14 @@ export function PurchasePanel({ productId, title, price, finalPrice, stock }: Pu
   return (
     <>
       <div ref={actionsRef} className="flex flex-col gap-3">
-        <div className="flex items-center gap-4">
-          <QuantityStepper
-            value={quantity}
-            onChange={setQuantity}
-            max={Math.max(1, stock)}
-            disabled={soldOut}
-            label={`${title} тоо ширхэг`}
-          />
-          {!soldOut ? (
-            <p className="text-sm text-fg-muted tabular-nums">Үлдэгдэл: {stock}</p>
-          ) : null}
-        </div>
+        <QuantityStepper
+          value={quantity}
+          onChange={setQuantity}
+          max={Math.max(1, stock)}
+          disabled={soldOut}
+          label={`${title} тоо ширхэг`}
+          className="self-start"
+        />
         <div className="grid gap-3 sm:grid-cols-2">
           <Button size="lg" disabled={soldOut} onClick={addToCart}>
             {soldOut ? 'Дууссан' : 'Сагсанд нэмэх'}

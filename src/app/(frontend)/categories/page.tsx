@@ -20,7 +20,7 @@ export default async function CategoriesPage() {
     <Container className="py-8 lg:py-12">
       <h1 className="mb-6 font-display text-heading font-semibold sm:text-4xl lg:mb-10">Ангилал</h1>
       {categories.length > 0 ? (
-        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6">
           {categories.map((category, index) => (
             <li key={category.id} className="flex">
               <CategoryCard

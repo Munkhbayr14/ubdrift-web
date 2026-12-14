@@ -72,7 +72,7 @@ export async function HomeView({ preview = false }: { preview?: boolean }) {
       categoryCounts.length > 0
         ? {
             body: (
-              <ul className="grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(15rem,1fr))] sm:gap-4">
+              <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-6">
                 {categoryCounts.map(({ category, count }) => (
                   <li key={category.id} className="flex">
                     <CategoryCard category={category} count={count} className="w-full" />

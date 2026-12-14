@@ -41,7 +41,8 @@ export type CatalogItem = {
   title: string
   sku: string
   categorySlug: string | null
-  scale: string
+  /** null: сэлбэг, дагалдах хэрэгсэл */
+  scale: string | null
   stock: number
   price: number
   finalPrice: number

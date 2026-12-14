@@ -7,7 +7,7 @@ import { Price } from '@/components/ui/Price'
 import type { CatalogProduct } from '@/lib/catalog'
 import { cn } from '@/lib/cn'
 
-import { StockStatus } from './StockStatus'
+import { LOW_STOCK_THRESHOLD, StockStatus } from './StockStatus'
 
 type ProductCardProps = {
   product: CatalogProduct
@@ -95,7 +95,10 @@ export function ProductCard({
         </div>
         <div className="mt-auto flex flex-col gap-1">
           <Price price={product.price} finalPrice={product.finalPrice} size={lead ? 'lg' : 'md'} />
-          <StockStatus stock={product.stock} />
+          {/* Бэлэн, дууссаныг товч нь хэлдэг тул зөвхөн цөөхөн үлдсэн үед */}
+          {!soldOut && product.stock <= LOW_STOCK_THRESHOLD ? (
+            <StockStatus stock={product.stock} />
+          ) : null}
         </div>
         <AddToCartButton
           productId={product.id}

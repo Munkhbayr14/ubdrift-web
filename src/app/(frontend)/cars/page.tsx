@@ -56,7 +56,7 @@ export default async function CarsPage({ searchParams }: CarsPageProps) {
   const categoryOptions = catalog.categories
     .filter((c) => c.slug)
     .map((c) => ({ label: c.name, value: c.slug! }))
-  const scaleOptions = [...new Set(catalog.products.map((p) => p.scale))]
+  const scaleOptions = [...new Set(catalog.products.flatMap((p) => p.scale ?? []))]
     .sort((a, b) => scaleDenominator(a) - scaleDenominator(b))
     .map((scale) => ({ label: scale, value: scale }))
   const filterProps = { query, categoryOptions, scaleOptions }
@@ -65,9 +65,6 @@ export default async function CarsPage({ searchParams }: CarsPageProps) {
     <CatalogNavigationProvider>
       <Container className="py-8 lg:py-12">
         <header className="mb-6 max-w-2xl lg:mb-10">
-          <p className="mb-2 text-xs font-bold tracking-[0.2em] text-accent-ink uppercase">
-            Каталог
-          </p>
           <h1 className="font-display text-heading font-semibold text-balance sm:text-4xl">
             {category?.name ?? 'Машинууд'}
           </h1>
@@ -102,7 +99,7 @@ export default async function CarsPage({ searchParams }: CarsPageProps) {
 
           <section aria-labelledby="results-heading">
             <h2 id="results-heading" className="sr-only">
-              Машинуудын жагсаалт
+              Барааны жагсаалт
             </h2>
             <div className="mb-5 flex flex-wrap items-center gap-3">
               <MobileFilters {...filterProps} total={results.length} />
@@ -110,7 +107,7 @@ export default async function CarsPage({ searchParams }: CarsPageProps) {
                 role="status"
                 className="order-last w-full text-sm text-fg-muted lg:order-none lg:w-auto"
               >
-                <span className="font-semibold text-fg tabular-nums">{results.length}</span> машин
+                <span className="font-semibold text-fg tabular-nums">{results.length}</span> бараа
               </p>
               <CatalogSortSelect
                 query={query}
@@ -133,11 +130,11 @@ export default async function CarsPage({ searchParams }: CarsPageProps) {
                 </ul>
               ) : (
                 <EmptyState
-                  title="Тохирох машин олдсонгүй"
+                  title="Тохирох бараа олдсонгүй"
                   description="Шүүлтүүр эсвэл хайлтаа өөрчлөөд дахин оролдоно уу."
                   action={
                     <Link href="/cars" className={buttonClasses({ variant: 'secondary' })}>
-                      Бүх машиныг үзэх
+                      Бүх барааг үзэх
                     </Link>
                   }
                 />
@@ -146,7 +143,7 @@ export default async function CarsPage({ searchParams }: CarsPageProps) {
               {hasMore ? (
                 <div className="mt-10 flex flex-col items-center gap-3">
                   <p className="text-sm text-fg-muted tabular-nums">
-                    {results.length}-аас {visible.length} машин харагдаж байна
+                    {results.length}-аас {visible.length} бараа харагдаж байна
                   </p>
                   <Link
                     href={catalogHref(query, { page: query.page + 1 })}

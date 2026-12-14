@@ -10,7 +10,7 @@ import { countActiveFilters } from '@/lib/catalog-query'
 import { CatalogFilters } from './CatalogFilters'
 
 type MobileFiltersProps = ComponentProps<typeof CatalogFilters> & {
-  /** Одоогийн шүүлтүүрээр олдсон машины тоо */
+  /** Одоогийн шүүлтүүрээр олдсон барааны тоо */
   total: number
 }
 
@@ -43,7 +43,7 @@ export function MobileFilters({ total, ...filterProps }: MobileFiltersProps) {
         side="right"
         footer={
           <Button className="w-full" onClick={() => setOpen(false)}>
-            {total > 0 ? `${total} машин харах` : 'Хаах'}
+            {total > 0 ? `${total} бараа харах` : 'Хаах'}
           </Button>
         }
       >

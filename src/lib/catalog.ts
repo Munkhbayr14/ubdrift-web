@@ -11,6 +11,7 @@ import type { CatalogItem } from './catalog-query'
 import { toStoreImage, type StoreImage } from './media'
 import { resolveProductPrice, type PricingDiscount } from './pricing'
 import { STOREFRONT_REVALIDATE_SECONDS, STOREFRONT_TAG } from './revalidate'
+import { visibleScale } from './scale'
 import { toStoreTestimonial } from './testimonials'
 
 /*
@@ -84,7 +85,7 @@ const loadCatalog = unstable_cache(
           slug: product.slug ?? String(product.id),
           title: product.title,
           sku: product.sku,
-          scale: product.scale,
+          scale: visibleScale(product.scale),
           price: product.price,
           stock: product.stock,
           isNew: product.isNew ?? false,

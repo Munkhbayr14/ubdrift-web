@@ -7,47 +7,42 @@ import { cn } from '@/lib/cn'
 
 type CategoryCardProps = {
   category: CatalogCategory
-  /** Энэ ангилалд байгаа нийтлэгдсэн машины тоо */
+  /** Энэ ангилалд байгаа нийтлэгдсэн барааны тоо */
   count: number
   /** Дэлгэц дээр шууд харагдах эхний картуудад (LCP) */
   eager?: boolean
   className?: string
 }
 
+/** Ангиллын карт: том дөрвөлжин зураг, доор нь нэр, сум. */
 export function CategoryCard({ category, count, eager = false, className }: CategoryCardProps) {
   return (
     <Link
       href={`/cars?category=${category.slug}`}
-      // Зураг дээрх текст аль ч горимд цайвар байна
-      data-theme="dark"
       className={cn(
-        'group relative flex min-h-44 flex-col justify-end overflow-hidden rounded-lg bg-surface p-5 text-fg sm:min-h-56',
+        'group flex flex-col overflow-hidden rounded-lg border border-line bg-surface transition-colors hover:border-line-strong',
         className,
       )}
     >
-      {category.image ? (
-        <Image
-          src={category.image.url}
-          alt=""
-          width={category.image.width}
-          height={category.image.height}
-          sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw"
-          loading={eager ? 'eager' : 'lazy'}
-          className="absolute inset-0 size-full object-cover transition-transform duration-[var(--duration-slow)] group-hover:scale-[1.03]"
-        />
-      ) : null}
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-black/5"
-      />
-      <span className="relative flex items-end justify-between gap-4">
-        <span>
-          <span className="block font-display text-lg leading-snug font-semibold text-balance">
-            {category.name}
-          </span>
-          <span className="mt-1 block text-sm text-fg/80 tabular-nums">{count} машин</span>
+      <span className="block aspect-square overflow-hidden bg-surface-2">
+        {category.image ? (
+          <Image
+            src={category.image.url}
+            alt=""
+            width={category.image.width}
+            height={category.image.height}
+            sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 33vw, 50vw"
+            loading={eager ? 'eager' : 'lazy'}
+            className="size-full object-cover transition-transform duration-[var(--duration-slow)] group-hover:scale-[1.03]"
+          />
+        ) : null}
+      </span>
+      <span className="flex flex-1 flex-col items-center justify-center gap-1 p-3 text-center sm:p-5">
+        <span className="flex items-center gap-2 font-display text-sm leading-snug font-semibold sm:gap-3 sm:text-lg">
+          <span className="text-balance">{category.name}</span>
+          <ArrowRightIcon className="size-4 shrink-0 transition-transform group-hover:translate-x-1 sm:size-5" />
         </span>
-        <ArrowRightIcon className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
+        <span className="text-xs text-fg-muted tabular-nums sm:text-sm">{count} бараа</span>
       </span>
     </Link>
   )

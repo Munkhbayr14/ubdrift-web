@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn'
 
-/** Энэ тоо ба түүнээс доош үед "Цөөхөн үлдсэн" гэж анхааруулна */
-const LOW_STOCK_THRESHOLD = 3
+/** Энэ тоо ба түүнээс доош үед "2 ширхэг үлдсэн" гэж анхааруулна */
+export const LOW_STOCK_THRESHOLD = 3
 
 type StockStatusProps = {
   stock: number
@@ -13,7 +13,7 @@ export function StockStatus({ stock, className }: StockStatusProps) {
     stock <= 0
       ? { dot: 'bg-fg-muted', text: 'text-fg-muted', label: 'Дууссан' }
       : stock <= LOW_STOCK_THRESHOLD
-        ? { dot: 'bg-sale', text: 'text-sale-ink', label: `Цөөхөн үлдсэн: ${stock} ширхэг` }
+        ? { dot: 'bg-sale', text: 'text-sale-ink', label: `${stock} ширхэг үлдсэн` }
         : { dot: 'bg-accent-ink', text: 'text-fg-muted', label: 'Бэлэн байгаа' }
 
   return (

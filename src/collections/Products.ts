@@ -5,6 +5,7 @@ import { integerField, moneyField } from '@/fields/integer'
 import { slugField } from '@/fields/slug'
 import { uniqueText } from '@/fields/unique'
 import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
+import { NO_SCALE } from '@/lib/scale'
 import { slugify } from '@/lib/slugify'
 
 export const PRODUCT_SCALES = [
@@ -135,7 +136,10 @@ export const Products: CollectionConfig = {
               label: 'Хэмжээ (масштаб)',
               type: 'select',
               required: true,
-              options: PRODUCT_SCALES.map((scale) => ({ label: scale, value: scale })),
+              options: [
+                ...PRODUCT_SCALES.map((scale) => ({ label: scale, value: scale })),
+                { label: 'Масштабгүй (сэлбэг, дагалдах)', value: NO_SCALE },
+              ],
             },
           ],
         },

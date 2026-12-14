@@ -65,6 +65,7 @@ function CartLineItem({ item, line, messages, onNavigate }: CartLineItemProps) {
   const { setQty, remove } = useCart()
   const title = line.title ?? 'Худалдаалагдахгүй бараа'
   const href = line.slug ? `/cars/${line.slug}` : null
+  const discountLabel = line.available ? line.discountLabel : null
 
   const image = line.image ? (
     <Image
@@ -103,11 +104,12 @@ function CartLineItem({ item, line, messages, onNavigate }: CartLineItemProps) {
                 title
               )}
             </p>
-            {line.scale ? (
+            {line.scale || discountLabel ? (
               <p className="mt-0.5 text-xs text-fg-muted">
                 {line.scale}
-                {line.available && line.discountLabel ? (
-                  <span className="font-semibold text-sale-ink"> · {line.discountLabel}</span>
+                {line.scale && discountLabel ? ' · ' : null}
+                {discountLabel ? (
+                  <span className="font-semibold text-sale-ink">{discountLabel}</span>
                 ) : null}
               </p>
             ) : null}

@@ -20,10 +20,10 @@ import {
   getProductTestimonials,
   pickRelatedProducts,
 } from '@/lib/catalog'
-import { formatMoney } from '@/lib/format'
 import { asMedia } from '@/lib/media'
 import { DEFAULT_OG_IMAGE } from '@/lib/og-image'
 import { resolveProductPrice } from '@/lib/pricing'
+import { visibleScale } from '@/lib/scale'
 import { getSiteSettings } from '@/lib/site-settings'
 import { getSiteOrigin } from '@/lib/site-url'
 import type { Product } from '@/payload-types'
@@ -31,10 +31,9 @@ import type { Product } from '@/payload-types'
 type CarPageProps = { params: Promise<{ slug: string }> }
 
 function describe(product: Product): string {
-  return (
-    product.shortDescription ||
-    `${product.title} — ${product.scale} масштабын RC машин. Үнэ, үзүүлэлт, хүргэлтийн мэдээлэл.`
-  )
+  if (product.shortDescription) return product.shortDescription
+  const scale = visibleScale(product.scale)
+  return `${product.title}${scale ? ` — ${scale} масштабын RC машин` : ''}. Үнэ, үзүүлэлт, хүргэлтийн мэдээлэл.`
 }
 
 function gallerySlides(product: Product): GallerySlide[] {
@@ -116,8 +115,10 @@ export default async function CarPage({ params }: CarPageProps) {
     categoryId: category?.id ?? null,
     relatedIds: (product.relatedProducts ?? []).map((p) => (typeof p === 'number' ? p : p.id)),
   })
+  const scale = visibleScale(product.scale)
+  const scaleSpecs = scale ? [{ label: 'Масштаб', value: scale }] : []
   const chips = [
-    { label: 'Масштаб', value: product.scale },
+    ...scaleSpecs,
     ...specs.slice(0, 3).map((spec) => ({ label: spec.label, value: spec.value })),
   ]
 
@@ -195,30 +196,26 @@ export default async function CarPage({ params }: CarPageProps) {
                 <h1 className="font-display text-2xl leading-tight font-semibold text-balance sm:text-3xl">
                   {product.title}
                 </h1>
-                <p className="mt-2 text-sm text-fg-muted">SKU: {product.sku}</p>
               </div>
 
               <div className="flex flex-col gap-2">
                 <Price price={pricing.price} finalPrice={pricing.finalPrice} size="lg" />
-                {pricing.discountAmount > 0 ? (
-                  <p className="text-sm font-semibold text-sale-ink">
-                    Хэмнэлт: {formatMoney(pricing.discountAmount)}
-                  </p>
-                ) : null}
                 <StockStatus stock={product.stock} />
               </div>
 
-              <ul className="flex flex-wrap gap-2" aria-label="Гол үзүүлэлтүүд">
-                {chips.map((chip) => (
-                  <li
-                    key={chip.label}
-                    className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
-                  >
-                    <span className="block text-xs text-fg-muted">{chip.label}</span>
-                    <span className="font-semibold">{chip.value}</span>
-                  </li>
-                ))}
-              </ul>
+              {chips.length > 0 ? (
+                <ul className="flex flex-wrap gap-2" aria-label="Гол үзүүлэлтүүд">
+                  {chips.map((chip) => (
+                    <li
+                      key={chip.label}
+                      className="rounded-md border border-line bg-surface px-3 py-2 text-sm"
+                    >
+                      <span className="block text-xs text-fg-muted">{chip.label}</span>
+                      <span className="font-semibold">{chip.value}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
 
               {product.shortDescription ? (
                 <p className="text-fg-muted text-pretty">{product.shortDescription}</p>
@@ -255,8 +252,7 @@ export default async function CarPage({ params }: CarPageProps) {
               <table className="w-full overflow-hidden rounded-lg border border-line text-sm">
                 <tbody className="divide-y divide-line">
                   {[
-                    { label: 'Масштаб', value: product.scale },
-                    ...(category ? [{ label: 'Ангилал', value: category.name }] : []),
+                    ...scaleSpecs,
                     ...specs.map((spec) => ({ label: spec.label, value: spec.value })),
                     { label: 'SKU', value: product.sku },
                   ].map((row) => (
@@ -315,7 +311,7 @@ export default async function CarPage({ params }: CarPageProps) {
           <section aria-labelledby="related-heading" className="mt-section">
             <SectionHeading
               id="related-heading"
-              title="Төстэй машинууд"
+              title="Төстэй бараа"
               action={
                 category?.slug
                   ? { label: 'Бүгдийг үзэх', href: `/cars?category=${category.slug}` }
