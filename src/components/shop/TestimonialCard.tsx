@@ -18,17 +18,21 @@ export function TestimonialCard({ testimonial, showProduct, className }: Testimo
   return (
     <figure
       className={cn(
-        'flex w-full flex-col gap-4 rounded-lg border border-line bg-surface p-5',
+        'flex w-full flex-col gap-4 rounded-lg border border-line bg-surface p-5 max-sm:text-center',
         className,
       )}
     >
-      <p role="img" className="flex gap-0.5 text-accent-ink" aria-label={`5-аас ${rating} од`}>
+      <p
+        role="img"
+        className="flex gap-0.5 text-accent-ink max-sm:justify-center"
+        aria-label={`5-аас ${rating} од`}
+      >
         {Array.from({ length: 5 }, (_, i) => (
-          <StarIcon key={i} className={i < rating ? 'size-4' : 'size-4 text-line'} />
+          <StarIcon key={i} className={cn('size-5 sm:size-4', i >= rating && 'text-line')} />
         ))}
       </p>
-      <blockquote className="flex-1 text-pretty">{text}</blockquote>
-      <figcaption className="flex items-center gap-3">
+      <blockquote className="flex-1 text-pretty max-sm:text-lg">{text}</blockquote>
+      <figcaption className="flex items-center gap-3 max-sm:justify-center max-sm:border-t max-sm:border-line max-sm:pt-4">
         {avatar ? (
           <Image
             src={avatar.url}
@@ -46,7 +50,7 @@ export function TestimonialCard({ testimonial, showProduct, className }: Testimo
             {name.trim().charAt(0)}
           </span>
         )}
-        <span className="min-w-0 text-sm">
+        <span className="min-w-0 text-left text-sm">
           <span className="block font-semibold">{name}</span>
           {showProduct && product ? (
             <Link

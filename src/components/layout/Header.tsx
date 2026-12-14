@@ -18,14 +18,15 @@ type HeaderProps = {
 }
 
 /**
- * Хуудасны дээр хөвж байрлах мөр: ард нь агуулга бүдэг харагдана.
- * Нийт өндөр нь 4.75rem (дээд зай 0.75 + мөр 4); Hero үүний доогуур `-mt-19`-өөр орно.
+ * Утас, таблетад: бүтэн өргөн мөр (цэс | лого голд | хайлт, сагс).
+ * Том дэлгэцэд (lg) хуудасны дээр хөвнө: ард нь агуулга бүдэг харагдана. Нийт өндөр нь 4.75rem
+ * (дээд зай 0.75 + мөр 4); Hero үүний доогуур `lg:-mt-19`-өөр орно.
  */
 export function Header({ shopName, logo, phone }: HeaderProps) {
   return (
-    <header className="pointer-events-none sticky top-0 z-40 pt-3">
-      <Container className="max-sm:px-3">
-        <div className="pointer-events-auto flex h-16 items-center gap-1 rounded-xl border border-fg/15 bg-surface/85 px-1.5 shadow-md backdrop-blur-lg dark:bg-surface/70 sm:gap-2 sm:px-2.5 lg:gap-5 lg:pl-5">
+    <header className="sticky top-0 z-40 max-lg:border-b max-lg:border-line max-lg:bg-surface lg:pointer-events-none lg:pt-3">
+      <Container className="max-lg:px-2">
+        <div className="grid h-16 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-1 lg:pointer-events-auto lg:flex lg:gap-5 lg:rounded-xl lg:border lg:border-fg/15 lg:bg-surface/85 lg:pr-2.5 lg:pl-5 lg:shadow-md lg:backdrop-blur-lg lg:dark:bg-surface/70">
           <MobileMenu phone={phone} />
           <Logo shopName={shopName} logo={logo} />
           <HeaderSearch />
@@ -35,9 +36,12 @@ export function Header({ shopName, logo, phone }: HeaderProps) {
               <NavLinks />
             </Suspense>
           </nav>
-          <div className="flex items-center sm:gap-1.5 max-lg:ml-auto">
+          <div className="flex items-center justify-self-end lg:gap-1.5">
             <SearchButton />
-            <ThemeToggle />
+            {/* Утсанд горим солих товч цэсэн дотор (MobileMenu) */}
+            <div className="max-lg:hidden">
+              <ThemeToggle />
+            </div>
             <CartButton />
           </div>
         </div>

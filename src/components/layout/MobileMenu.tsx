@@ -10,6 +10,7 @@ import { formatPhone } from '@/lib/format'
 
 import { headerIconButtonClasses } from './icon-button'
 import { NAV_LINKS } from './nav'
+import { ThemeToggle } from './ThemeToggle'
 
 export function MobileMenu({ phone }: { phone?: string | null }) {
   const [open, setOpen] = useState(false)
@@ -58,6 +59,7 @@ export function MobileMenu({ phone }: { phone?: string | null }) {
             ))}
           </ul>
         </nav>
+        <ThemeToggle withLabel />
       </Sheet>
     </>
   )

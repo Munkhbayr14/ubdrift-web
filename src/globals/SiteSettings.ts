@@ -14,7 +14,7 @@ export const SiteSettings: GlobalConfig = {
   label: 'Тохиргоо',
   admin: {
     group: 'Систем',
-    description: 'Дэлгүүрийн нэр, холбоо барих мэдээлэл, хүргэлтийн үнэ.',
+    description: 'Лого, дэлгүүрийн нэр, холбоо барих мэдээлэл, хүргэлтийн үнэ.',
     hideAPIURL: true,
   },
   access: {
@@ -36,6 +36,10 @@ export const SiteSettings: GlobalConfig = {
               type: 'upload',
               relationTo: 'media',
               filterOptions: { mimeType: { contains: 'image' } },
+              admin: {
+                description:
+                  'Сайтын дээд, доод хэсэгт гарна. Арын дэвсгэргүй (transparent) PNG эсвэл SVG тохиромжтой. Хоосон бол дэлгүүрийн нэр гарна.',
+              },
             },
             {
               name: 'phone',

@@ -10,7 +10,7 @@ export function IntroHero() {
     <section
       data-theme="dark"
       aria-labelledby="intro-heading"
-      className="relative -mt-19 overflow-hidden bg-bg text-fg"
+      className="relative overflow-hidden bg-bg text-fg lg:-mt-19"
     >
       {/* Дрифтийн үлдээсэн дугуйн хос мөр (жижиг дэлгэцэд текстийг халхлах тул гарахгүй) */}
       <svg
@@ -25,7 +25,7 @@ export function IntroHero() {
           <path d="M270 640C320 450 470 340 840 310" />
         </g>
       </svg>
-      <Container className="relative pt-36 pb-14 md:pt-48 md:pb-24">
+      <Container className="relative py-16 md:py-24 lg:pt-48">
         <h2
           id="intro-heading"
           className="max-w-[12ch] font-display text-display font-bold text-balance"

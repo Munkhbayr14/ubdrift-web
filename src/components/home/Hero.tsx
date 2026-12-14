@@ -61,8 +61,8 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
       data-theme="dark"
       aria-label="Онцлох мэдээ"
       aria-roledescription={isCarousel ? 'carousel' : undefined}
-      // Хөвдөг header-ийн доогуур орно (Header.tsx)
-      className="group/hero relative -mt-19 bg-bg text-fg"
+      // Том дэлгэцэд хөвдөг header-ийн доогуур орно (Header.tsx)
+      className="group/hero relative bg-bg lg:-mt-19 text-fg"
     >
       <div
         ref={trackRef}
@@ -80,22 +80,23 @@ export function Hero({ slides }: { slides: HeroSlide[] }) {
             className="relative h-full overflow-hidden"
           >
             <SlideMedia slide={slide} index={index} />
-            {/* Ямар ч зураг дээр текст уншигдана: доод, зүүн тал бараан */}
+            {/* Ямар ч зураг дээр текст уншигдана: утсанд жигд, том дэлгэцэд доод, зүүн тал бараан */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-linear-to-t from-black/85 via-black/35 to-black/10 md:bg-linear-to-tr md:via-black/30 md:to-transparent"
+              className="absolute inset-0 max-md:bg-black/55 md:bg-linear-to-tr md:from-black/85 md:via-black/30 md:to-transparent"
             />
             <Container
               className={cn(
-                'absolute inset-x-0 bottom-0 pt-10',
-                hasMotion ? 'pb-20 md:pb-24' : 'pb-8 md:pb-14',
+                // Утсанд босоо тэнхлэгийн голд, том дэлгэцэд доод талд
+                'absolute inset-x-0 bottom-0 max-md:top-0 max-md:flex max-md:flex-col max-md:items-start max-md:justify-center md:pt-10',
+                hasMotion ? 'max-md:py-16 md:pb-24' : 'md:pb-14',
               )}
             >
               <h2 className="max-w-[14ch] font-display text-display font-bold text-balance">
                 {slide.heading}
               </h2>
               {slide.subheading ? (
-                <p className="mt-3 max-w-md text-base text-pretty text-fg/85 md:mt-4 md:text-lg">
+                <p className="mt-3 max-w-md text-base text-pretty md:mt-4 md:text-lg md:text-fg/85">
                   {slide.subheading}
                 </p>
               ) : null}

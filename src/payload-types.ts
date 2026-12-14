@@ -794,16 +794,13 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Баннер үргэлж хамгийн дээр байна. Доорх хэсгүүдийг чирж дарааллыг нь солино, унтрааж нууна. Агуулгагүй хэсэг сайтад өөрөө нуугдана.
+ * Чирж байрыг нь сольж, нүдэн товчоор нууна. Компьютерт баруун талд нь шууд харагдана. Сайтад "Хадгалах" дарсны дараа гарна. Дээд талын том зургийг "Баннер" цэснээс солино.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page".
  */
 export interface HomePage {
   id: number;
-  /**
-   * Онцлох, шинэ машиныг "Машинууд" дотор, хямдралыг "Хямдралууд" дотор тэмдэглэнэ.
-   */
   sections?:
     | {
         type: 'featured' | 'new' | 'sale' | 'categories' | 'advantages' | 'testimonials' | 'cta';
@@ -821,9 +818,6 @@ export interface HomePage {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Гарчгийг "Хэсгүүд" дотроос өөрчилнө
-   */
   cta?: {
     label?: string | null;
     /**
@@ -835,7 +829,7 @@ export interface HomePage {
   createdAt?: string | null;
 }
 /**
- * Дэлгүүрийн нэр, холбоо барих мэдээлэл, хүргэлтийн үнэ.
+ * Лого, дэлгүүрийн нэр, холбоо барих мэдээлэл, хүргэлтийн үнэ.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
@@ -843,6 +837,9 @@ export interface HomePage {
 export interface SiteSetting {
   id: number;
   shopName: string;
+  /**
+   * Сайтын дээд, доод хэсэгт гарна. Арын дэвсгэргүй (transparent) PNG эсвэл SVG тохиромжтой. Хоосон бол дэлгүүрийн нэр гарна.
+   */
   logo?: (number | null) | Media;
   phone?: string | null;
   address?: string | null;

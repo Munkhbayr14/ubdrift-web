@@ -17,8 +17,13 @@ function toggleTheme() {
   }
 }
 
+type ThemeToggleProps = {
+  /** Гар утасны цэсэнд: icon-ийн хажууд нэр нь харагдсан бүтэн өргөн мөр */
+  withLabel?: boolean
+}
+
 /** Light/dark солих товч. Icon-ийг CSS (`dark:`) сонгодог тул React state, hydration зөрөө байхгүй. */
-export function ThemeToggle() {
+export function ThemeToggle({ withLabel = false }: ThemeToggleProps) {
   // 404 дээр React <html>-ийг хөтөч дээр шинээр зурдаг тул <head>-ийн script ажилладаггүй:
   // хадгалсан сонголтыг энд дахин тавина. Бусад хуудсанд аль хэдийн тавигдсан байдаг.
   useEffect(() => {
@@ -30,11 +35,23 @@ export function ThemeToggle() {
   }, [])
 
   return (
-    <button type="button" onClick={toggleTheme} className={headerIconButtonClasses}>
-      <span className="sr-only dark:hidden">Бараан горимд шилжих</span>
-      <span className="sr-only hidden dark:block">Цайвар горимд шилжих</span>
+    <button
+      type="button"
+      onClick={toggleTheme}
+      className={
+        withLabel
+          ? 'flex min-h-14 w-full items-center gap-3 font-semibold text-fg-muted transition-colors hover:text-fg'
+          : headerIconButtonClasses
+      }
+    >
       <MoonIcon className="size-6 dark:hidden" />
       <SunIcon className="hidden size-6 dark:block" />
+      <span className={withLabel ? 'dark:hidden' : 'sr-only dark:hidden'}>
+        Бараан горимд шилжих
+      </span>
+      <span className={withLabel ? 'hidden dark:block' : 'sr-only hidden dark:block'}>
+        Цайвар горимд шилжих
+      </span>
     </button>
   )
 }
