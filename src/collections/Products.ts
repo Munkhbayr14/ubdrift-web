@@ -189,14 +189,27 @@ export const Products: CollectionConfig = {
           labels: { singular: 'Үзүүлэлт', plural: 'Үзүүлэлтүүд' },
           type: 'array',
           admin: {
-            description: 'Жишээ: Хурд — 25 км/ц, Батерей — 7.4V 1500mAh, Ажиллах хугацаа — 20 мин',
+            description:
+              'Нэг мөрөнд нэг үзүүлэлт бичнэ. Эхний 3 нь үнийн доор, бүгд доорх хүснэгтэд гарна.',
           },
           fields: [
             {
               type: 'row',
               fields: [
-                { name: 'label', label: 'Юу', type: 'text', required: true },
-                { name: 'value', label: 'Хэд', type: 'text', required: true },
+                {
+                  name: 'label',
+                  label: 'Үзүүлэлтийн нэр',
+                  type: 'text',
+                  required: true,
+                  admin: { placeholder: 'Жишээ: Хурд' },
+                },
+                {
+                  name: 'value',
+                  label: 'Утга',
+                  type: 'text',
+                  required: true,
+                  admin: { placeholder: 'Жишээ: 25 км/ц' },
+                },
               ],
             },
           ],

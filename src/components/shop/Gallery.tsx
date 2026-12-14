@@ -1,19 +1,26 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent } from 'react'
 
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, PlayIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import { resizedImageUrl } from '@/lib/image-loader'
 import { snapTrackClasses, useSnapTrack } from '@/lib/use-snap-track'
 
+type ImageSlide = { kind: 'image'; src: string; alt: string; width: number; height: number }
+
 export type GallerySlide =
-  | { kind: 'image'; src: string; alt: string; width: number; height: number }
-  | { kind: 'video'; src: string; mimeType: string; alt: string; poster?: string }
+  ImageSlide | { kind: 'video'; src: string; mimeType: string; alt: string; poster?: string }
 
 const arrowClasses =
   'absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full border border-line bg-bg/80 text-fg backdrop-blur transition-[opacity,background-color] hover:bg-surface-2 disabled:pointer-events-none disabled:opacity-0'
+
+/** Хүрээний харьцаа эхний зургийг дагана (зургийн хажууд хоосон зай үлдэхгүй): 1:1 … 3:2 */
+function frameRatio(image: ImageSlide | undefined): number {
+  if (!image) return 4 / 3
+  return Math.min(3 / 2, Math.max(1, image.width / image.height))
+}
 
 type GalleryProps = {
   slides: GallerySlide[]
@@ -22,7 +29,8 @@ type GalleryProps = {
 }
 
 /**
- * Машины зураг, видео: swipe (scroll-snap), thumbnail, сум, зураг дээр дарахад lightbox.
+ * Машины зураг, видео: swipe (scroll-snap), thumbnail, сум, хулгана очиход томруулах,
+ * зураг дээр дарахад lightbox.
  * Эхний зураг LCP тул шууд ачаална.
  */
 export function Gallery({ slides, title }: GalleryProps) {
@@ -50,7 +58,8 @@ export function Gallery({ slides, title }: GalleryProps) {
           onScroll={onScroll}
           aria-roledescription="carousel"
           aria-label={`${title}: зураг, видео`}
-          className={cn(snapTrackClasses, 'aspect-[4/3] rounded-xl border border-line bg-surface')}
+          style={{ aspectRatio: frameRatio(images[0]) }}
+          className={cn(snapTrackClasses, 'rounded-xl border border-line bg-surface')}
         >
           {slides.map((slide, index) => (
             <div
@@ -61,23 +70,11 @@ export function Gallery({ slides, title }: GalleryProps) {
               className="relative h-full"
             >
               {slide.kind === 'image' ? (
-                <button
-                  type="button"
-                  onClick={() => setLightboxStart(images.indexOf(slide))}
-                  className="size-full cursor-zoom-in"
-                >
-                  <span className="sr-only">Зургийг томруулж харах</span>
-                  <Image
-                    src={slide.src}
-                    alt={slide.alt}
-                    width={slide.width}
-                    height={slide.height}
-                    sizes="(min-width: 80rem) 44rem, (min-width: 64rem) 55vw, 100vw"
-                    loading={index === 0 ? 'eager' : 'lazy'}
-                    fetchPriority={index === 0 ? 'high' : undefined}
-                    className="size-full object-contain"
-                  />
-                </button>
+                <ZoomableImage
+                  image={slide}
+                  priority={index === 0}
+                  onOpen={() => setLightboxStart(images.indexOf(slide))}
+                />
               ) : (
                 <video
                   data-index={index}
@@ -167,8 +164,51 @@ export function Gallery({ slides, title }: GalleryProps) {
   )
 }
 
+type ZoomableImageProps = {
+  image: ImageSlide
+  priority: boolean
+  onOpen: () => void
+}
+
+/** Хулгана очиход зургийг 2 дахин томруулж, курсорын доорх хэсгийг харуулна. Утсанд дарж томруулна. */
+function ZoomableImage({ image, priority, onOpen }: ZoomableImageProps) {
+  // Томруулахад бүдгэрэхгүйн тулд хулгана анх очиход том хувилбарыг нь татна
+  const [zoomed, setZoomed] = useState(false)
+
+  const followCursor = (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType !== 'mouse') return
+    const button = event.currentTarget
+    const frame = button.getBoundingClientRect()
+    button.style.setProperty('--zoom-x', `${((event.clientX - frame.left) / frame.width) * 100}%`)
+    button.style.setProperty('--zoom-y', `${((event.clientY - frame.top) / frame.height) * 100}%`)
+    setZoomed(true)
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      onPointerEnter={followCursor}
+      onPointerMove={followCursor}
+      className="group size-full cursor-zoom-in overflow-hidden"
+    >
+      <span className="sr-only">Зургийг томруулж харах</span>
+      <Image
+        src={image.src}
+        alt={image.alt}
+        width={image.width}
+        height={image.height}
+        sizes={zoomed ? '88rem' : '(min-width: 80rem) 44rem, (min-width: 64rem) 55vw, 100vw'}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
+        className="size-full origin-[var(--zoom-x,50%)_var(--zoom-y,50%)] object-contain transition-transform duration-200 group-hover:scale-200"
+      />
+    </button>
+  )
+}
+
 type LightboxProps = {
-  images: Extract<GallerySlide, { kind: 'image' }>[]
+  images: ImageSlide[]
   start: number
   onClose: () => void
 }
