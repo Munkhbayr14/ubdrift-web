@@ -7,6 +7,9 @@
 		// Enable Node.js API
 		// see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#nodejs-compatibility-flag
 		"nodejs_compat",
+		// Payload upload хийсэн файлын төрлийг шалгахдаа /tmp-д түр бичдэг. Үүнгүйгээр зураг хадгалахад 500 гарна.
+		// 2025-09-01-ээс хойших compatibility_date-д анхдагчаар асаалттай.
+		"enable_nodejs_fs_module",
 		// Allow to fetch URLs in your app
 		// see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public
 		"global_fetch_strictly_public",

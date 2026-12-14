@@ -1,3 +1,4 @@
+import { stat } from 'fs/promises'
 import type { CollectionConfig } from 'payload'
 
 import { anyone, isAdmin } from '@/access'
@@ -20,6 +21,13 @@ export const Media: CollectionConfig = {
   },
   hooks: {
     ...revalidateCollectionHooks,
+    beforeChange: [
+      // Браузер зургийг багасгаж илгээдэг ч Payload эх файлын хэмжээг бүртгэдэг тул бодит хэмжээг авна.
+      async ({ data, req }) => {
+        const path = req.file?.tempFilePath
+        return path ? { ...data, filesize: (await stat(path)).size } : data
+      },
+    ],
     beforeDelete: [
       blockDeleteInUse({
         collection: 'banners',

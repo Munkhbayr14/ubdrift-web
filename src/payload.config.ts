@@ -75,7 +75,10 @@ export default buildConfig({
     user: Users.slug,
     dateFormat: 'yyyy.MM.dd HH:mm',
     meta: { titleSuffix: ' — UB Drift' },
-    components: { beforeDashboard: ['@/components/admin/Dashboard#Dashboard'] },
+    components: {
+      beforeDashboard: ['@/components/admin/Dashboard#Dashboard'],
+      providers: ['@/components/admin/ImageShrinkProvider#ImageShrinkProvider'],
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
