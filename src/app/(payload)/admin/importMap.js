@@ -34,6 +34,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { DiscountValueCell as DiscountValueCell_68a4d230a10102795b681afa70a55650 } from '@/components/admin/Cells'
 import { ActiveCell as ActiveCell_68a4d230a10102795b681afa70a55650 } from '@/components/admin/Cells'
+import { PreviewDeviceField as PreviewDeviceField_7302613e7c4337f34353db55a8142f68 } from '@/components/admin/PreviewDeviceField'
 import { HomeSectionRowLabel as HomeSectionRowLabel_d2902f087a00d953c439615d343cc694 } from '@/components/admin/HomeSectionRowLabel'
 import { AdminNav as AdminNav_2623bc737c612ce9420322f2210a7f19 } from '@/components/admin/AdminNav'
 import { HomeCrumb as HomeCrumb_066c562e10ad4e70ff0de1a39f9b91f6 } from '@/components/admin/Brand'
@@ -82,6 +83,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/components/admin/Cells#DiscountValueCell": DiscountValueCell_68a4d230a10102795b681afa70a55650,
   "@/components/admin/Cells#ActiveCell": ActiveCell_68a4d230a10102795b681afa70a55650,
+  "@/components/admin/PreviewDeviceField#PreviewDeviceField": PreviewDeviceField_7302613e7c4337f34353db55a8142f68,
   "@/components/admin/HomeSectionRowLabel#HomeSectionRowLabel": HomeSectionRowLabel_d2902f087a00d953c439615d343cc694,
   "@/components/admin/AdminNav#AdminNav": AdminNav_2623bc737c612ce9420322f2210a7f19,
   "@/components/admin/Brand#HomeCrumb": HomeCrumb_066c562e10ad4e70ff0de1a39f9b91f6,

@@ -42,8 +42,8 @@ const GROUPS: { title: string | null; items: NavItem[] }[] = [
   {
     title: 'Сайтын нүүр хуудас',
     items: [
+      { label: 'Нүүр хуудас угсрах', href: '/admin/globals/home-page', icon: SectionsIcon },
       { label: 'Баннер', href: '/admin/collections/banners', icon: BannerIcon },
-      { label: 'Хэсгүүд', href: '/admin/globals/home-page', icon: SectionsIcon },
       { label: 'Сэтгэгдэл', href: '/admin/collections/testimonials', icon: ReviewIcon },
     ],
   },

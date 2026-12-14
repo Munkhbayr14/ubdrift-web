@@ -1,11 +1,13 @@
 import Link from 'next/link'
 import type { ServerProps } from 'payload'
 
-import { ArrowRightIcon, PlusIcon } from '@/components/ui/icons'
+import { ArrowRightIcon, CheckIcon, PlusIcon } from '@/components/ui/icons'
 import { formatDateTime, formatMoney, formatPhone } from '@/lib/format'
-import { getDashboardStats, getSetupTasks } from '@/lib/orders/stats'
+import { getDashboardStats } from '@/lib/orders/stats'
 import { nextOrderStep, orderStatusLabel } from '@/lib/orders/status'
+import { getSetupTasks } from '@/lib/setup-tasks'
 
+import { confirmFreeDelivery } from './actions'
 import styles from './Dashboard.module.css'
 import { OrderStatusBadge } from './OrderStatusCell'
 
@@ -22,7 +24,7 @@ const statusHref = (status: string) =>
 export async function Dashboard({ payload, user }: ServerProps) {
   if (!user) return null
   const [stats, setup] = await Promise.all([getDashboardStats(payload), getSetupTasks(payload)])
-  const missing = setup.filter((task) => !task.done)
+  const doneCount = setup.filter((task) => task.done).length
   const maxSales = Math.max(1, ...stats.sales.map((day) => day.total))
 
   return (
@@ -35,21 +37,45 @@ export async function Dashboard({ payload, user }: ServerProps) {
         </Link>
       </header>
 
-      {missing.length > 0 ? (
+      {doneCount < setup.length ? (
         <section className={styles.setup}>
-          <h2>Дэлгүүрээ бэлэн болгоход {missing.length} зүйл дутуу</h2>
+          <header>
+            <h2>Дэлгүүрээ бэлэн болгох</h2>
+            <p>
+              {setup.length} алхмаас {doneCount} хийгдсэн. Бүгдийг хиймэгц энэ хэсэг алга болно.
+            </p>
+            <progress max={setup.length} value={doneCount} aria-label="Бэлтгэлийн явц" />
+          </header>
           <ul>
-            {missing.map((task) => (
-              <li key={task.label}>
-                <Link href={task.href}>
-                  <span>
-                    <strong>{task.label}</strong>
-                    {task.hint}
+            {setup.map((task) =>
+              task.done ? (
+                <li key={task.id} className={styles.done}>
+                  <span className={styles.check}>
+                    <CheckIcon width="14" height="14" strokeWidth={3} />
                   </span>
-                  <ArrowRightIcon width="20" height="20" />
-                </Link>
-              </li>
-            ))}
+                  {task.label}
+                  <span className={styles.srOnly}>: хийгдсэн</span>
+                </li>
+              ) : (
+                <li key={task.id}>
+                  <span className={styles.check} />
+                  <Link href={task.href}>
+                    <span>
+                      <strong>{task.label}</strong>
+                      {task.hint}
+                    </span>
+                    <ArrowRightIcon width="20" height="20" />
+                  </Link>
+                  {task.id === 'delivery' ? (
+                    <form action={confirmFreeDelivery}>
+                      <button type="submit" className={styles.confirm}>
+                        Хүргэлт үнэгүй
+                      </button>
+                    </form>
+                  ) : null}
+                </li>
+              ),
+            )}
           </ul>
         </section>
       ) : null}

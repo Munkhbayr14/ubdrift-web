@@ -15,6 +15,23 @@ export const HOME_SECTION_TYPES = [
 
 export type HomeSectionType = (typeof HOME_SECTION_TYPES)[number]['value']
 
+/** Угсрах дэлгэцэд: агуулгагүй хэсгийг хэрхэн дүүргэх */
+export const EMPTY_SECTION_HINTS: Record<HomeSectionType, string> = {
+  featured: 'Машинаа нээж "Онцлох" гэж тэмдэглэвэл энд гарна.',
+  new: 'Машинаа нээж "Шинэ" гэж тэмдэглэвэл энд гарна.',
+  sale: '"Хямдрал" цэснээс хямдрал нэмбэл хямдарсан машинууд энд гарна.',
+  categories: 'Ангилалд машин нэмбэл энд гарна.',
+  advantages: '"Яагаад бидээс авах вэ" дотор давуу тал нэмбэл энд гарна.',
+  testimonials: '"Сэтгэгдэл" цэснээс сэтгэгдэл нэмбэл энд гарна.',
+  cta: '"Доод уриалга" дотор товчны бичиг, холбоосыг бөглөвөл энд гарна.',
+}
+
+/** Харагдац дээр хэсэг дарсныг формд мэдэгдэх мессеж */
+export const HOME_SECTION_CLICK = 'home-section-click'
+
+/** Угсрах дэлгэцийн утасны хэмжээ */
+export const PREVIEW_PHONE = { name: 'phone', label: 'Утас', width: 390, height: 844 }
+
 export const ADVANTAGE_ICONS = [
   { value: 'truck', label: 'Хүргэлт' },
   { value: 'shield', label: 'Баталгаа' },

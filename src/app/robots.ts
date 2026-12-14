@@ -9,7 +9,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       userAgent: '*',
       // Барааны зураг /api/media/file/-аас уншигддаг тул Google зураг, OG-д нээлттэй
       allow: ['/', '/api/media/file/'],
-      disallow: ['/admin', '/api/', '/cart', '/checkout', '/order/', '/print/'],
+      disallow: ['/admin', '/api/', '/cart', '/checkout', '/order/', '/print/', '/preview'],
     },
     sitemap: `${origin}/sitemap.xml`,
   }

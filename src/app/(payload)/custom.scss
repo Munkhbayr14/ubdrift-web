@@ -332,3 +332,39 @@ html {
     animation-duration: 1ms !important;
   }
 }
+
+/* Нүүр хуудас угсрах: утас/компьютерын товч нь формд байгаа тул Payload-ийн техник хэрэгслийн мөрийг нууна */
+.live-preview-toolbar {
+  display: none;
+}
+
+.live-preview-window {
+  border-left: 1px solid var(--theme-elevation-150);
+  background: var(--theme-elevation-100);
+}
+
+.live-preview-window--has-breakpoint iframe {
+  max-height: calc(100vh - var(--doc-controls-height) - var(--base) * 2);
+  border-radius: var(--style-radius-l);
+}
+
+/* Жагсаалтад илүү зай үлдээнэ */
+.collection-edit__main--is-live-previewing .document-fields {
+  --main-gutter-h-left: 1.5rem;
+  --main-gutter-h-right: 1.5rem;
+}
+
+/* Жижиг дэлгэцэд хоёулаа багтахгүй: жагсаалт үлдэж, үр дүнг "Сайтад үзэх"-ээр харна */
+@media (max-width: 1024px) {
+  .global-edit--home-page {
+    .live-preview-window,
+    .live-preview-toggler {
+      display: none;
+    }
+
+    .collection-edit__main {
+      display: block;
+      width: 100%;
+    }
+  }
+}

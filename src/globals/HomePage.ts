@@ -8,17 +8,20 @@ import {
   DEFAULT_ADVANTAGES,
   DEFAULT_HOME_SECTIONS,
   HOME_SECTION_TYPES,
+  PREVIEW_PHONE,
 } from '@/lib/home-sections'
 
 /** Нүүр хуудасны бүтэц. Баннер, сэтгэгдэл, бараа нь өөрсдийн цуглуулгад байна. */
 export const HomePage: GlobalConfig = {
   slug: 'home-page',
-  label: 'Нүүр хуудасны хэсгүүд',
+  label: 'Нүүр хуудас угсрах',
   admin: {
     group: 'Нүүр хуудас',
     description:
-      'Баннер үргэлж хамгийн дээр байна. Доорх хэсгүүдийг чирж дарааллыг нь солино, унтрааж нууна. Агуулгагүй хэсэг сайтад өөрөө нуугдана.',
+      'Чирж байрыг нь сольж, нүдэн товчоор нууна. Компьютерт баруун талд нь шууд харагдана. Сайтад "Хадгалах" дарсны дараа гарна. Дээд талын том зургийг "Баннер" цэснээс солино.',
     preview: () => '/',
+    // Баруун талын харагдац: app/(frontend)/preview, хадгалаагүй өөрчлөлтийг HomePreview хүлээж авна
+    livePreview: { url: '/preview', openByDefault: true, breakpoints: [PREVIEW_PHONE] },
     hideAPIURL: true,
   },
   access: {
@@ -28,117 +31,97 @@ export const HomePage: GlobalConfig = {
   hooks: revalidateGlobalHooks,
   fields: [
     {
-      type: 'tabs',
-      tabs: [
-        {
-          label: 'Хэсгүүд ба дараалал',
-          fields: [
-            {
-              name: 'sections',
-              label: 'Хэсгүүд',
-              labels: { singular: 'Хэсэг', plural: 'Хэсгүүд' },
-              type: 'array',
-              defaultValue: DEFAULT_HOME_SECTIONS,
-              maxRows: HOME_SECTION_TYPES.length,
-              admin: {
-                initCollapsed: true,
-                description:
-                  'Онцлох, шинэ машиныг "Машинууд" дотор, хямдралыг "Хямдралууд" дотор тэмдэглэнэ.',
-                components: {
-                  RowLabel: '@/components/admin/HomeSectionRowLabel#HomeSectionRowLabel',
-                },
-              },
-              validate: (rows: unknown) => {
-                const types = (Array.isArray(rows) ? rows : []).map(
-                  (row: { type?: string }) => row?.type,
-                )
-                return new Set(types).size === types.length
-                  ? true
-                  : 'Нэг хэсгийг хоёр удаа нэмж болохгүй'
-              },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'type',
-                      label: 'Хэсэг',
-                      type: 'select',
-                      required: true,
-                      options: [...HOME_SECTION_TYPES],
-                    },
-                    { name: 'title', label: 'Гарчиг', type: 'text', required: true },
-                  ],
-                },
-                { name: 'subtitle', label: 'Дэд гарчиг', type: 'text' },
-                { name: 'isActive', label: 'Харуулах', type: 'checkbox', defaultValue: true },
-              ],
-            },
-          ],
+      name: 'previewDevice',
+      type: 'ui',
+      admin: {
+        components: { Field: '@/components/admin/PreviewDeviceField#PreviewDeviceField' },
+      },
+    },
+    {
+      name: 'sections',
+      label: 'Хэсгүүд',
+      labels: { singular: 'Хэсэг', plural: 'Хэсгүүд' },
+      type: 'array',
+      defaultValue: DEFAULT_HOME_SECTIONS,
+      maxRows: HOME_SECTION_TYPES.length,
+      admin: {
+        initCollapsed: true,
+        components: {
+          RowLabel: '@/components/admin/HomeSectionRowLabel#HomeSectionRowLabel',
         },
+      },
+      validate: (rows: unknown) => {
+        const types = (Array.isArray(rows) ? rows : []).map((row: { type?: string }) => row?.type)
+        return new Set(types).size === types.length ? true : 'Нэг хэсгийг хоёр удаа нэмж болохгүй'
+      },
+      fields: [
         {
+          name: 'type',
+          label: 'Юу харуулах вэ',
+          type: 'select',
+          required: true,
+          options: [...HOME_SECTION_TYPES],
+        },
+        { name: 'title', label: 'Гарчиг', type: 'text', required: true },
+        { name: 'subtitle', label: 'Гарчгийн доорх тайлбар', type: 'text' },
+        // Мөрийн гарчиг дээрх нүдэн товчоор (HomeSectionRowLabel) солино
+        { name: 'isActive', type: 'checkbox', defaultValue: true, admin: { hidden: true } },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: '"Яагаад бидээс авах вэ" хэсгийн агуулга',
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'advantages',
           label: 'Давуу талууд',
+          labels: { singular: 'Давуу тал', plural: 'Давуу талууд' },
+          type: 'array',
+          defaultValue: DEFAULT_ADVANTAGES,
+          maxRows: 6,
           fields: [
             {
-              name: 'advantages',
-              label: 'Яагаад бидээс авах вэ',
-              labels: { singular: 'Давуу тал', plural: 'Давуу талууд' },
-              type: 'array',
-              defaultValue: DEFAULT_ADVANTAGES,
-              maxRows: 6,
+              type: 'row',
               fields: [
                 {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'icon',
-                      label: 'Дүрс',
-                      type: 'select',
-                      required: true,
-                      options: [...ADVANTAGE_ICONS],
-                    },
-                    { name: 'title', label: 'Гарчиг', type: 'text', required: true },
-                  ],
-                },
-                {
-                  name: 'text',
-                  label: 'Тайлбар',
-                  type: 'textarea',
+                  name: 'icon',
+                  label: 'Дүрс',
+                  type: 'select',
                   required: true,
-                  maxLength: 200,
+                  options: [...ADVANTAGE_ICONS],
                 },
+                { name: 'title', label: 'Гарчиг', type: 'text', required: true },
               ],
             },
+            { name: 'text', label: 'Тайлбар', type: 'textarea', required: true, maxLength: 200 },
           ],
         },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: '"Доод уриалга" хэсгийн товч',
+      admin: { initCollapsed: true },
+      fields: [
         {
-          label: 'Доод уриалга',
+          name: 'cta',
+          label: false,
+          type: 'group',
+          admin: { hideGutter: true },
           fields: [
             {
-              name: 'cta',
-              label: 'Товч',
-              type: 'group',
-              admin: { description: 'Гарчгийг "Хэсгүүд" дотроос өөрчилнө' },
-              fields: [
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'label',
-                      label: 'Товч дээрх бичиг',
-                      type: 'text',
-                      defaultValue: 'Бүх машиныг үзэх',
-                    },
-                    linkField({
-                      name: 'link',
-                      label: 'Товч дарахад очих хуудас',
-                      defaultValue: '/cars',
-                      description: 'Жишээ: /cars эсвэл https://...',
-                    }),
-                  ],
-                },
-              ],
+              name: 'label',
+              label: 'Товч дээрх бичиг',
+              type: 'text',
+              defaultValue: 'Бүх машиныг үзэх',
             },
+            linkField({
+              name: 'link',
+              label: 'Товч дарахад очих хуудас',
+              defaultValue: '/cars',
+              description: 'Жишээ: /cars эсвэл https://...',
+            }),
           ],
         },
       ],
