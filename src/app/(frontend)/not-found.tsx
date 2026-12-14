@@ -1,21 +1,23 @@
 import Link from 'next/link'
 
 import { buttonClasses } from '@/components/ui/Button'
-import { Container } from '@/components/ui/Container'
-import { EmptyState } from '@/components/ui/EmptyState'
+import { MessageScreen } from '@/components/ui/MessageScreen'
 
 export default function NotFound() {
   return (
-    <Container className="py-section">
-      <EmptyState
-        title="Хуудас олдсонгүй"
-        description="Холбоос буруу эсвэл хуудас устсан байж магадгүй."
-        action={
-          <Link href="/" className={buttonClasses()}>
-            Нүүр хуудас руу
+    <MessageScreen
+      title="Хуудас олдсонгүй"
+      description="Холбоос буруу эсвэл хуудас устсан байж магадгүй."
+      actions={
+        <>
+          <Link href="/cars" className={buttonClasses({ size: 'lg' })}>
+            Машинууд үзэх
           </Link>
-        }
-      />
-    </Container>
+          <Link href="/" className={buttonClasses({ variant: 'secondary', size: 'lg' })}>
+            Нүүр хуудас
+          </Link>
+        </>
+      }
+    />
   )
 }

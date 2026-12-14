@@ -35,7 +35,7 @@ export function TestimonialCard({ testimonial, showProduct, className }: Testimo
             alt=""
             width={avatar.width}
             height={avatar.height}
-            unoptimized
+            sizes="2.5rem"
             className="size-10 shrink-0 rounded-full object-cover"
           />
         ) : (

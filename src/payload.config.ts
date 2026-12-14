@@ -19,6 +19,7 @@ import { Users } from './collections/Users'
 import { HomePage } from './globals/HomePage'
 import { SiteSettings } from './globals/SiteSettings'
 import { adminTranslations } from './lib/admin-translations'
+import { errorMessage } from './lib/log'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -45,12 +46,21 @@ const isProduction = process.env.NODE_ENV === 'production'
 const isNextBuild =
   process.env.NEXT_PHASE === 'phase-production-build' || process.env.npm_lifecycle_event === 'build'
 
+// JSON.stringify Error-ийг "{}" болгодог тул шалтгааныг нь log-д үлдээнэ
+const serializeError = (_key: string, value: unknown) =>
+  value instanceof Error ? { name: value.name, message: errorMessage(value) } : value
+
 const createLog =
   (level: string, fn: typeof console.log) => (objOrMsg: object | string, msg?: string) => {
     if (typeof objOrMsg === 'string') {
       fn(JSON.stringify({ level, msg: objOrMsg }))
     } else {
-      fn(JSON.stringify({ level, ...objOrMsg, msg: msg ?? (objOrMsg as { msg?: string }).msg }))
+      fn(
+        JSON.stringify(
+          { level, ...objOrMsg, msg: msg ?? (objOrMsg as { msg?: string }).msg },
+          serializeError,
+        ),
+      )
     }
   }
 
@@ -75,9 +85,18 @@ export default buildConfig({
     user: Users.slug,
     dateFormat: 'yyyy.MM.dd HH:mm',
     meta: { titleSuffix: ' — UB Drift' },
+    theme: 'light',
     components: {
-      beforeDashboard: ['@/components/admin/Dashboard#Dashboard'],
-      providers: ['@/components/admin/ImageShrinkProvider#ImageShrinkProvider'],
+      Nav: '@/components/admin/AdminNav#AdminNav',
+      graphics: {
+        Logo: '@/components/admin/Brand#LoginLogo',
+        Icon: '@/components/admin/Brand#HomeCrumb',
+      },
+      providers: [
+        '@/components/admin/AdminTheme#AdminTheme',
+        '@/components/admin/MediaShrinkProvider#MediaShrinkProvider',
+      ],
+      views: { dashboard: { Component: '@/components/admin/Dashboard#Dashboard' } },
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -90,7 +109,7 @@ export default buildConfig({
   globals: [HomePage, SiteSettings],
   // `pnpm seed`: local DB-д жишээ өгөгдөл (src/seed). Script нь зөвхөн CLI-аас import хийгдэнэ.
   bin: [{ key: 'seed', scriptPath: path.resolve(dirname, 'seed/index.ts') }],
-  editor: lexicalEditor(),
+  editor: lexicalEditor({ admin: { placeholder: 'Энд бичнэ үү' } }),
   i18n: { translations: { en: adminTranslations } },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

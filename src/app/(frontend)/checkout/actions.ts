@@ -3,6 +3,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { errorMessage, log } from '@/lib/log'
 import { createOrder, type CreateOrderInput, type CreateOrderResult } from '@/lib/orders/create'
 import { renewInvoice, type RenewResult } from '@/lib/orders/invoice'
 
@@ -15,9 +16,7 @@ export async function placeOrder(
     const payload = await getPayload({ config })
     return await createOrder(payload, input)
   } catch (error) {
-    console.error(
-      JSON.stringify({ level: 'error', scope: 'checkout.placeOrder', error: (error as Error).message }),
-    )
+    log('error', 'checkout.placeOrder', 'захиалга үүсгэж чадсангүй', { error: errorMessage(error) })
     return { ok: false, kind: 'error', message: GENERIC_ERROR }
   }
 }
@@ -27,9 +26,9 @@ export async function renewOrderInvoice(orderNumber: string): Promise<RenewResul
     const payload = await getPayload({ config })
     return await renewInvoice(payload, String(orderNumber))
   } catch (error) {
-    console.error(
-      JSON.stringify({ level: 'error', scope: 'checkout.renewInvoice', error: (error as Error).message }),
-    )
+    log('error', 'checkout.renewInvoice', 'invoice шинэчилж чадсангүй', {
+      error: errorMessage(error),
+    })
     return { ok: false, message: GENERIC_ERROR }
   }
 }

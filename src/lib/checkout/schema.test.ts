@@ -5,6 +5,7 @@ import { validateCheckout } from './schema'
 const valid = {
   name: '  Бат  ',
   phone: '9911 2233',
+  email: ' Bat@Example.com ',
   deliveryMethod: 'ub_delivery',
   district: 'bayangol',
   address: '3-р хороо, 15-р байр',
@@ -18,6 +19,7 @@ describe('validateCheckout', () => {
       data: {
         name: 'Бат',
         phone: '99112233',
+        email: 'bat@example.com',
         deliveryMethod: 'ub_delivery',
         district: 'bayangol',
         address: '3-р хороо, 15-р байр',
@@ -30,7 +32,12 @@ describe('validateCheckout', () => {
     const result = validateCheckout({})
     expect(result.ok).toBe(false)
     if (!result.ok) {
-      expect(Object.keys(result.errors).sort()).toEqual(['deliveryMethod', 'name', 'phone'])
+      expect(Object.keys(result.errors).sort()).toEqual([
+        'deliveryMethod',
+        'email',
+        'name',
+        'phone',
+      ])
     }
   })
 
@@ -39,6 +46,15 @@ describe('validateCheckout', () => {
       const result = validateCheckout({ ...valid, phone })
       expect(result.ok ? null : result.errors.phone).toBe('8 оронтой утасны дугаар оруулна уу')
     }
+  })
+
+  it('имэйл заавал, зөв хэлбэртэй байна', () => {
+    for (const email of ['', 'bat', 'bat@', 'bat@gmail', 'b at@gmail.com', 'a@b.mn,c@d.mn']) {
+      const result = validateCheckout({ ...valid, email })
+      expect(result.ok ? null : result.errors.email, email).toBeDefined()
+      expect(result.ok, email).toBe(false)
+    }
+    expect(validateCheckout({ ...valid, email: 'bat.erdene+rc@mail.ubdrift.mn' }).ok).toBe(true)
   })
 
   it('УБ хүргэлтэд дүүрэг, хаяг заавал', () => {
@@ -54,7 +70,12 @@ describe('validateCheckout', () => {
   })
 
   it('очиж авах үед хаяг, дүүрэг шаардахгүй, хадгалахгүй', () => {
-    const result = validateCheckout({ ...valid, deliveryMethod: 'pickup', address: '', district: '' })
+    const result = validateCheckout({
+      ...valid,
+      deliveryMethod: 'pickup',
+      address: '',
+      district: '',
+    })
     expect(result).toMatchObject({ ok: true, data: { district: null, address: null } })
   })
 

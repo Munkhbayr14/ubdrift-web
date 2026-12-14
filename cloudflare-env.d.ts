@@ -6,7 +6,9 @@ interface __BaseEnv_CloudflareEnv {
   NEXT_INC_CACHE_R2_BUCKET: R2Bucket
   D1: D1Database
   NEXT_TAG_CACHE_D1: D1Database
+  IMAGES: ImagesBinding
   ASSETS: Fetcher
+  SITE_URL: string
 }
 declare namespace Cloudflare {
   interface Env extends __BaseEnv_CloudflareEnv {}

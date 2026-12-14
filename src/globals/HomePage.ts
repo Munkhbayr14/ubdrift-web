@@ -19,6 +19,7 @@ export const HomePage: GlobalConfig = {
     description:
       'Баннер үргэлж хамгийн дээр байна. Доорх хэсгүүдийг чирж дарааллыг нь солино, унтрааж нууна. Агуулгагүй хэсэг сайтад өөрөө нуугдана.',
     preview: () => '/',
+    hideAPIURL: true,
   },
   access: {
     read: anyone,
@@ -91,7 +92,7 @@ export const HomePage: GlobalConfig = {
                   fields: [
                     {
                       name: 'icon',
-                      label: 'Icon',
+                      label: 'Дүрс',
                       type: 'select',
                       required: true,
                       options: [...ADVANTAGE_ICONS],
@@ -124,13 +125,13 @@ export const HomePage: GlobalConfig = {
                   fields: [
                     {
                       name: 'label',
-                      label: 'Товчны текст',
+                      label: 'Товч дээрх бичиг',
                       type: 'text',
                       defaultValue: 'Бүх машиныг үзэх',
                     },
                     linkField({
                       name: 'link',
-                      label: 'Товчны холбоос',
+                      label: 'Товч дарахад очих хуудас',
                       defaultValue: '/cars',
                       description: 'Жишээ: /cars эсвэл https://...',
                     }),

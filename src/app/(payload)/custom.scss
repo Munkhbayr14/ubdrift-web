@@ -1,0 +1,334 @@
+/*
+ * Admin-ы харагдах байдал. Payload-ийн CSS variable-уудыг дэлгүүрийн token-той (styles.css) тааруулна:
+ * цайвар саарал дэвсгэр, цагаан хэсгүүд, хар товч. Payload-ийн өөрийн CSS `@layer` дотор тул энд
+ * бичсэн дүрэм үргэлж давамгайлна. Горим нь зөвхөн light (payload.config.ts → admin.theme).
+ */
+:root {
+  --admin-ink: #0b0c0e;
+  --admin-muted: #545a65;
+  --admin-accent: #c6ff3d;
+  --admin-accent-ink: #4b6a00;
+
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #f7f8f9;
+  --theme-elevation-100: #eceef1;
+  --theme-elevation-150: #dfe2e6;
+  --theme-elevation-200: #d3d7dc;
+  --theme-elevation-250: #c5cad1;
+  --theme-elevation-300: #aab0b9;
+  --theme-elevation-400: #666c77;
+  --theme-elevation-450: #5c626d;
+  --theme-elevation-500: #545a65;
+  --theme-elevation-600: #3f444d;
+  --theme-elevation-800: #17191d;
+  --theme-elevation-1000: #0b0c0e;
+
+  --theme-bg: #f3f4f5;
+  --theme-text: var(--admin-ink);
+  --theme-input-bg: #ffffff;
+
+  --style-radius-s: 6px;
+  --style-radius-m: 8px;
+  --style-radius-l: 12px;
+  --nav-width: 15.5rem;
+  --accessibility-outline: 2px solid var(--admin-accent-ink);
+  --accessibility-outline-offset: 2px;
+
+  accent-color: var(--admin-ink);
+}
+
+/* Payload-ийн бүх хэмжээ rem-ээс хамаардаг: 13px → 15px болгоход бичиг, товч бүгд томорно */
+html {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--admin-accent);
+  color: var(--admin-ink);
+}
+
+.field-label:not(.unstyled),
+.collapsible__toggle {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.field-label:not(.unstyled) {
+  font-weight: 600;
+}
+
+.field-description {
+  color: var(--admin-muted);
+  font-size: 0.9375rem;
+}
+
+/* --- Цэс --- */
+
+.nav {
+  border-right-color: var(--theme-elevation-150);
+  background: var(--theme-elevation-0);
+}
+
+@media (min-width: 1025px) {
+  .template-default,
+  .template-default--nav-hydrated,
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: var(--nav-width) auto;
+  }
+
+  .template-default .nav {
+    display: block;
+    opacity: 1;
+  }
+
+  .template-default__nav-toggler-wrapper {
+    display: none;
+  }
+}
+
+/* Утас, таблетад цэс хуудсыг шахахгүй, дээр нь давхарлаж нээгдэнэ */
+@media (max-width: 1024px) {
+  .template-default,
+  .template-default--nav-hydrated,
+  .template-default--nav-hydrated.template-default--nav-open {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .template-default .template-default__wrap {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .template-default .nav {
+    position: fixed;
+    z-index: calc(var(--z-modal) + 2);
+    display: block;
+    width: min(18rem, 85vw);
+    height: 100dvh;
+  }
+
+  .template-default .nav:not(.nav--nav-open) {
+    visibility: hidden;
+  }
+
+  /* Нээлттэй цэс өөрийн хаах товчтой */
+  .template-default__nav-toggler-wrapper:has(.nav-toggler--is-open) {
+    visibility: hidden;
+  }
+}
+
+/* --- Товч --- */
+
+.btn--style-primary {
+  --bg-color: var(--admin-ink);
+  --color: var(--admin-accent);
+  --hover-bg: #2a2e35;
+  --hover-color: var(--admin-accent);
+  --btn-font-weight: 600;
+}
+
+.btn--style-secondary {
+  --bg-color: var(--theme-elevation-0);
+  --btn-border: 1px solid var(--theme-elevation-300);
+  --hover-btn-border: 1px solid var(--admin-ink);
+  --hover-color: var(--admin-ink);
+}
+
+.doc-controls .btn {
+  white-space: nowrap;
+}
+
+/* Payload зөвхөн icon харуулдаг: "Сайтад үзэх" гэж бичнэ */
+.preview-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: auto;
+  height: calc(var(--base) * 1.6);
+  padding: 0 0.75rem;
+  border: 1px solid var(--theme-elevation-300);
+  border-radius: var(--style-radius-s);
+  background: var(--theme-elevation-0);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.preview-btn::before {
+  content: attr(aria-label);
+}
+
+.preview-btn svg {
+  position: static;
+  width: 1.25rem;
+  height: 1.25rem;
+  transform: none;
+}
+
+.preview-btn:hover {
+  border-color: var(--admin-ink);
+  background: var(--theme-elevation-0);
+}
+
+/* --- Жагсаалт --- */
+
+.list-header__title,
+.doc-header__title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.list-header__title-and-actions {
+  align-items: center;
+}
+
+.list-header__title-actions {
+  margin-bottom: 0;
+}
+
+.list-create-new-doc__create-new-button.btn--style-pill {
+  --bg-color: var(--admin-ink);
+  --color: var(--admin-accent);
+  --hover-bg: #2a2e35;
+  --hover-color: var(--admin-accent);
+  --btn-font-weight: 600;
+
+  padding: 0.375rem 0.875rem;
+}
+
+.collection-list .table table {
+  overflow: hidden;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  background: var(--theme-elevation-0);
+}
+
+.collection-list .table th,
+.collection-list .table td {
+  min-width: 0;
+  padding: 0.75rem;
+  vertical-align: middle;
+}
+
+.collection-list .table thead {
+  color: var(--admin-muted);
+}
+
+.collection-list .table tbody tr:nth-child(odd) {
+  border-radius: 0;
+  background: transparent;
+}
+
+.collection-list .table tbody td {
+  border-top: 1px solid var(--theme-elevation-100);
+}
+
+.collection-list .table tbody tr:hover {
+  background: var(--theme-elevation-50);
+}
+
+.collection-list .table tbody a {
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--theme-elevation-300);
+}
+
+/* Payload нүдний текстийг -webkit-box болгодог тул өнгөт төлөв мөрөөсөө дээш гарна */
+.collection-list .table tbody td > span {
+  vertical-align: middle;
+}
+
+/* --- Бүртгэлийн хуудас --- */
+
+/* API таб нуусан тул ганцаараа үлдсэн "Засах" таб хэрэггүй */
+.doc-tabs {
+  display: none;
+}
+
+/* Хэсэг хоорондын зайг захиалгын хуудастай ижил болгоно */
+.document-fields__edit .collapsible-field {
+  margin: 0 0 1rem;
+}
+
+/* DB-д заавал боловч хоосон үлдээвэл өөрөө бөглөгддөг талбарт (*) тэмдэг төөрөгдүүлнэ */
+.auto-filled .required {
+  display: none;
+}
+
+/* Нэг мөрийн талбарууд тайлбарын уртаас үл хамааран тэнцүү өргөнтэй */
+.row__fields > .field-type {
+  flex: 1 1 11rem !important;
+}
+
+/* Цагаан хэсэг дээр саарал мөр: аль хэсэгт юу бөглөхөө шууд харна */
+.document-fields__edit .collapsible-field > .collapsible {
+  overflow: hidden;
+  border-color: var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+}
+
+.document-fields__edit .collapsible-field > .collapsible > .collapsible__toggle-wrap {
+  padding: 0.75rem 1rem 0.75rem 1.25rem;
+  background: var(--theme-elevation-0);
+}
+
+.document-fields__edit
+  .collapsible-field
+  > .collapsible
+  > .collapsible__toggle-wrap
+  .collapsible-field__row-label-wrap {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.document-fields__sidebar-wrap {
+  background: var(--theme-elevation-0);
+}
+
+/* Утсанд захиалгын "дараагийн алхам" бүх мэдээллээс дээр гарна */
+@media (max-width: 1024px) {
+  .collection-edit--orders .document-fields {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .collection-edit--orders .document-fields__sidebar {
+    padding: 1.25rem 0;
+  }
+}
+
+/* iPhone 16px-ээс жижиг талбарт дарахад дэлгэцийг томруулдаг */
+@media (max-width: 768px) {
+  html {
+    font-size: 15px;
+  }
+
+  .app-header__step-nav-wrapper {
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .doc-controls__meta,
+  .list-controls__toggle-columns {
+    display: none;
+  }
+
+  input:not([type='checkbox'], [type='radio']),
+  textarea,
+  .react-select input {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+}

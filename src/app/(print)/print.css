@@ -1,0 +1,178 @@
+/* A4 хуудас: дэлгэц дээр ч хэвлэгдэх хэмжээгээрээ харагдана */
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #e9eaec;
+  color: #000;
+  font:
+    11pt/1.4 Arial,
+    Helvetica,
+    sans-serif;
+}
+
+h1,
+h2,
+p,
+dl,
+dd {
+  margin: 0;
+}
+
+.sheet {
+  width: 210mm;
+  max-width: 100%;
+  min-height: 297mm;
+  margin: 6mm auto;
+  padding: 14mm;
+  background: #fff;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: center;
+  padding-top: 6mm;
+}
+
+.toolbar button {
+  min-height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #0b0c0e;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toolbar button:focus-visible {
+  outline: 3px solid #4c6b00;
+  outline-offset: 2px;
+}
+
+.slip-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10mm;
+  padding-bottom: 5mm;
+  border-bottom: 0.6mm solid #000;
+}
+
+.slip-header h1 {
+  font-size: 18pt;
+  line-height: 1.2;
+}
+
+.slip-meta {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.slip-number {
+  font-size: 13pt;
+  font-weight: 700;
+}
+
+.recipient {
+  display: grid;
+  grid-template-columns: 32mm 1fr;
+  gap: 2mm 4mm;
+  padding: 6mm 0;
+}
+
+.recipient dt,
+.muted {
+  color: #444;
+}
+
+.recipient dd {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.recipient .large {
+  font-size: 14pt;
+  font-weight: 700;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 2mm 2mm;
+  border-bottom: 0.2mm solid #999;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  border-bottom: 0.4mm solid #000;
+}
+
+/* Олон бараатай үед мөр хоёр хуудсанд хуваагдахгүй, толгой давтагдана */
+tr {
+  break-inside: avoid;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+tfoot th,
+tfoot td {
+  border-bottom: 0;
+}
+
+tfoot .total > * {
+  border-top: 0.4mm solid #000;
+  font-size: 14pt;
+  font-weight: 700;
+}
+
+.signature {
+  display: flex;
+  gap: 10mm;
+  margin-top: 14mm;
+  break-inside: avoid;
+}
+
+.signature p {
+  flex: 1;
+  padding-top: 2mm;
+  border-top: 0.2mm solid #000;
+}
+
+@media print {
+  body {
+    background: none;
+  }
+
+  .toolbar {
+    display: none;
+  }
+
+  .sheet {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Доод нийлбэр хуудас бүрт давтагдахгүй, зөвхөн төгсгөлд */
+  tfoot {
+    display: table-row-group;
+  }
+}

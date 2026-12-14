@@ -13,7 +13,8 @@ import { TestimonialCard } from '@/components/shop/TestimonialCard'
 import { getCatalog } from '@/lib/catalog'
 import { getHomeContent } from '@/lib/home'
 import type { HomeSectionType } from '@/lib/home-sections'
-import { DEFAULT_SHOP_NAME, getSiteSettings } from '@/lib/site-settings'
+import { DEFAULT_SHOP_NAME } from '@/lib/shop-name'
+import { getSiteSettings } from '@/lib/site-settings'
 
 export const metadata: Metadata = { alternates: { canonical: '/' } }
 

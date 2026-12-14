@@ -7,7 +7,9 @@ import { AnnouncementBar } from '@/components/layout/AnnouncementBar'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { CartProvider } from '@/lib/cart/context'
-import { DEFAULT_SHOP_NAME, getSiteSettings } from '@/lib/site-settings'
+import { DEFAULT_OG_IMAGE } from '@/lib/og-image'
+import { DEFAULT_SHOP_NAME } from '@/lib/shop-name'
+import { getSiteSettings } from '@/lib/site-settings'
 import { getSiteOrigin } from '@/lib/site-url'
 import { THEME_COLORS, THEME_INIT_SCRIPT } from '@/lib/theme'
 
@@ -40,7 +42,13 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(await getSiteOrigin()),
     title: { default: shopName, template: `%s | ${shopName}` },
     description: 'RC drift машины онлайн дэлгүүр',
-    openGraph: { siteName: shopName, locale: 'mn_MN', type: 'website' },
+    openGraph: {
+      siteName: shopName,
+      locale: 'mn_MN',
+      type: 'website',
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: { card: 'summary_large_image' },
   }
 }
 

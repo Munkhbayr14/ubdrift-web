@@ -8,6 +8,7 @@ import { Container } from '@/components/ui/Container'
 import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
 import type { HeroSlide } from '@/lib/home'
+import { imageSrcSet, resizedImageUrl } from '@/lib/image-loader'
 import { snapTrackClasses, useSnapTrack } from '@/lib/use-snap-track'
 
 /** Гар утасны медиа ашиглах өргөн (Tailwind md-ээс доош) */
@@ -199,7 +200,7 @@ function SlideMedia({ slide, index }: { slide: HeroSlide; index: number }) {
         loop
         playsInline
         preload={index === 0 ? 'metadata' : 'none'}
-        poster={slide.poster ?? undefined}
+        poster={slide.poster ? resizedImageUrl(slide.poster, 1080) : undefined}
         aria-hidden="true"
         className={mediaClasses}
       >
@@ -222,9 +223,13 @@ function SlideMedia({ slide, index }: { slide: HeroSlide; index: number }) {
 
   return (
     <picture>
-      {slide.mobileImage ? <source media={MOBILE_QUERY} srcSet={slide.mobileImage.url} /> : null}
+      {slide.mobileImage ? (
+        <source media={MOBILE_QUERY} srcSet={imageSrcSet(slide.mobileImage.url)} />
+      ) : null}
       <img
         src={slide.image.url}
+        srcSet={imageSrcSet(slide.image.url)}
+        sizes="100vw"
         alt={slide.image.alt}
         width={slide.image.width}
         height={slide.image.height}

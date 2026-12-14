@@ -72,7 +72,7 @@ function CartLineItem({ item, line, messages, onNavigate }: CartLineItemProps) {
       alt=""
       width={line.image.width}
       height={line.image.height}
-      unoptimized
+      sizes="5rem"
       // Мөрүүд зөвхөн drawer нээгдэх эсвэл /cart хуудсанд (дэлгэцэн дээр) render болно
       loading="eager"
       className={cn('size-full object-cover', !line.available && 'opacity-50 grayscale')}

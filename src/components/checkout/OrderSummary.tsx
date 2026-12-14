@@ -40,7 +40,7 @@ export function OrderSummary({ delivery }: { delivery: DeliveryFee | null }) {
                   alt=""
                   width={line.image.width}
                   height={line.image.height}
-                  unoptimized
+                  sizes="3.5rem"
                   className="size-full object-cover"
                 />
               ) : null}

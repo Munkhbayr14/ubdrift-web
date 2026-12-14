@@ -30,6 +30,7 @@ export type CatalogProduct = CatalogItem & {
   slug: string
   isNew: boolean
   isFeatured: boolean
+  updatedAt: string
   image: StoreImage | null
   categoryId: number | null
   categoryName: string | null
@@ -62,6 +63,7 @@ const loadCatalog = unstable_cache(
           category: true,
           images: true,
           createdAt: true,
+          updatedAt: true,
         },
       }),
       payload.find({ collection: 'categories', depth: 1, pagination: false, sort: 'order' }),
@@ -92,6 +94,7 @@ const loadCatalog = unstable_cache(
           categorySlug: category?.slug ?? null,
           categoryName: category?.name ?? null,
           createdAt: product.createdAt,
+          updatedAt: product.updatedAt,
         }
       }),
       categories: categories.docs.map((category) => ({

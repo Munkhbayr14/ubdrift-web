@@ -1,65 +1,227 @@
-/* Payload admin-ий CSS variable-ууд: light/dark горимд өөрөө тохирно */
 .dashboard {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  margin-bottom: 2.5rem;
+  gap: 2.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 4rem;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 0.75rem;
+.dashboard h2 {
+  margin: 0 0 0.875rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
-.card {
+.dashboard ul,
+.dashboard ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.header {
   display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 1.125rem 1.25rem;
-  border: 1px solid var(--theme-elevation-150);
-  border-radius: 0.5rem;
-  background: var(--theme-elevation-0);
-  color: var(--theme-elevation-1000);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.125rem;
+  border-radius: var(--style-radius-m);
+  background: var(--admin-ink);
+  color: var(--admin-accent);
+  font-weight: 600;
   text-decoration: none;
 }
 
-a.card:hover {
-  border-color: var(--theme-elevation-400);
+.primary:hover {
+  background: #2a2e35;
 }
 
-.label {
-  color: var(--theme-elevation-600);
-  font-size: 0.8125rem;
+/* Дутуу тохиргоо: бүгд хийгдмэгц алга болно */
+.setup {
+  padding: 1.25rem;
+  border-radius: var(--style-radius-l);
+  background: var(--admin-accent);
+  color: var(--admin-ink);
 }
 
-.value {
-  font-size: 1.625rem;
+.setup li {
+  border-top: 1px solid rgb(11 12 14 / 0.16);
+}
+
+.setup a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  color: var(--admin-ink);
+  text-decoration: none;
+}
+
+.setup a strong {
+  display: block;
+  font-size: 1.0625rem;
+}
+
+.setup a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.setup svg {
+  flex-shrink: 0;
+}
+
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.pipeline a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-m);
+  background: var(--theme-elevation-0);
+  color: var(--admin-ink);
+  text-decoration: none;
+}
+
+.pipeline a:hover {
+  border-color: var(--admin-ink);
+}
+
+.pipeline strong {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.orders {
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  background: var(--theme-elevation-0);
+}
+
+.pipeline + .orders,
+.pipeline + .empty {
+  margin-top: 0.875rem;
+}
+
+.orders li + li {
+  border-top: 1px solid var(--theme-elevation-100);
+}
+
+.orders a {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1.1fr) minmax(12rem, 1.6fr) auto auto;
+  align-items: center;
+  gap: 0.25rem 1.25rem;
+  padding: 0.875rem 1.25rem;
+  color: var(--admin-ink);
+  text-decoration: none;
+}
+
+.orders a:hover {
+  background: var(--theme-elevation-50);
+}
+
+.task {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  font-weight: 700;
+}
+
+.customer span {
+  display: block;
+  color: var(--admin-muted);
+}
+
+.total {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin: 0;
+  padding: 1.5rem 1.25rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  background: var(--theme-elevation-0);
+  color: var(--admin-muted);
+}
+
+.more {
+  display: inline-block;
+  margin-top: 0.875rem;
   font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 2.5rem;
+}
+
+.salesTotal {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
 .bars {
   display: flex;
-  gap: 0.25rem;
-  height: 2.25rem;
-  margin: 0.375rem 0 0;
-  padding: 0;
-  list-style: none;
+  gap: 0.5rem;
+}
+
+.dashboard .bars {
+  margin-top: 1rem;
 }
 
 .bars li {
-  display: flex;
   flex: 1;
-  align-items: flex-end;
-  border-bottom: 1px solid var(--theme-elevation-250);
+  color: var(--admin-muted);
+  text-align: center;
 }
 
-.bar {
+.track {
+  display: flex;
+  align-items: flex-end;
+  height: 6rem;
+  margin-bottom: 0.375rem;
+  border-bottom: 2px solid var(--theme-elevation-200);
+}
+
+.track span {
   width: 100%;
-  border-radius: 2px 2px 0 0;
-  background: var(--theme-success-500);
+  border-radius: 4px 4px 0 0;
+  background: var(--admin-ink);
 }
 
 .srOnly {
@@ -70,58 +232,53 @@ a.card:hover {
   clip-path: inset(50%);
 }
 
-.columns {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 2rem;
-}
-
-.heading {
-  margin: 0 0 0.75rem;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.5rem;
-  padding: 0 0.875rem;
-  border: 1px solid var(--theme-elevation-200);
-  border-radius: 0.375rem;
-  background: var(--theme-elevation-50);
-  color: var(--theme-elevation-1000);
-  text-decoration: none;
-}
-
-.links a:hover {
-  background: var(--theme-elevation-100);
-}
-
-.stock {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
 .stock li {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  padding: 0.5rem 0;
-  border-bottom: 1px solid var(--theme-elevation-100);
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--theme-elevation-150);
+}
+
+.stock a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.stock a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .stock span {
   flex-shrink: 0;
-  color: var(--theme-elevation-600);
+  color: var(--admin-muted);
+}
+
+.stock .soldOut {
+  color: #b3230a;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .orders a {
+    grid-template-columns: 1fr auto;
+  }
+
+  .task,
+  .customer {
+    grid-column: 1;
+  }
+
+  .total {
+    grid-row: 1;
+    grid-column: 2;
+    align-self: start;
+  }
+
+  .orders svg {
+    grid-row: 2;
+    grid-column: 2;
+    justify-self: end;
+  }
 }

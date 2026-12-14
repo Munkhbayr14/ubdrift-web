@@ -1,5 +1,5 @@
 import { UB_DISTRICTS, type UbDistrict } from '../districts'
-import { isValidPhone } from '../phone'
+import { isValidPhone, normalizePhone } from '../phone'
 import { DELIVERY_METHODS, type DeliveryMethod } from '../pricing'
 
 /*
@@ -7,12 +7,14 @@ import { DELIVERY_METHODS, type DeliveryMethod } from '../pricing'
  * функцийг ашиглана. Клиентийн шалгалтыг тойрсон ч сервер дахин шалгана.
  */
 
-export const CHECKOUT_LIMITS = { name: 80, address: 500, note: 500 } as const
+export const CHECKOUT_LIMITS = { name: 80, email: 254, address: 500, note: 500 } as const
 
 export type CheckoutData = {
   name: string
   /** 8 оронтой, зай/зураасгүй */
   phone: string
+  /** Төлбөр амжилттай болоход баталгаажуулалт очих хаяг */
+  email: string
   deliveryMethod: DeliveryMethod
   /** Зөвхөн УБ хүргэлтэд, бусад үед null */
   district: UbDistrict | null
@@ -21,12 +23,14 @@ export type CheckoutData = {
   note: string | null
 }
 
+/** Энгийн шалгалт: хаяг үнэхээр байгаа эсэхийг зөвхөн имэйл хүргэгдэж байж мэднэ */
+const EMAIL_PATTERN = /^[^\s@<>(),;:"\\[\]]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i
+
 export type CheckoutField = keyof CheckoutData
 export type CheckoutErrors = Partial<Record<CheckoutField, string>>
 
 export type CheckoutValidation =
-  | { ok: true; data: CheckoutData }
-  | { ok: false; errors: CheckoutErrors }
+  { ok: true; data: CheckoutData } | { ok: false; errors: CheckoutErrors }
 
 function text(value: unknown): string {
   return typeof value === 'string' ? value.trim() : ''
@@ -50,10 +54,15 @@ export function validateCheckout(input: unknown): CheckoutValidation {
     errors.name = `Нэр ${CHECKOUT_LIMITS.name} тэмдэгтээс ихгүй байна`
   }
 
-  // "9911 2233", "9911-2233" гэж бичсэнийг зөвшөөрнө
-  const phone = text(raw.phone).replace(/[\s-]/g, '')
+  const phone = normalizePhone(text(raw.phone))
   if (!phone) errors.phone = 'Утасны дугаараа оруулна уу'
   else if (!isValidPhone(phone)) errors.phone = '8 оронтой утасны дугаар оруулна уу'
+
+  const email = text(raw.email).toLowerCase()
+  if (!email) errors.email = 'Имэйл хаягаа оруулна уу'
+  else if (email.length > CHECKOUT_LIMITS.email || !EMAIL_PATTERN.test(email)) {
+    errors.email = 'Имэйл хаягаа шалгана уу. Жишээ: bat@gmail.com'
+  }
 
   const method = text(raw.deliveryMethod)
   const deliveryMethod = isDeliveryMethod(method) ? method : null
@@ -90,6 +99,6 @@ export function validateCheckout(input: unknown): CheckoutValidation {
 
   return {
     ok: true,
-    data: { name, phone, deliveryMethod, district, address, note: noteValue || null },
+    data: { name, phone, email, deliveryMethod, district, address, note: noteValue || null },
   }
 }

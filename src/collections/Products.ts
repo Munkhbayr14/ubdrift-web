@@ -5,6 +5,7 @@ import { integerField } from '@/fields/integer'
 import { slugField } from '@/fields/slug'
 import { uniqueText } from '@/fields/unique'
 import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
+import { slugify } from '@/lib/slugify'
 
 export const PRODUCT_SCALES = [
   '1:8',
@@ -30,7 +31,9 @@ export const Products: CollectionConfig = {
   admin: {
     group: 'Дэлгүүр',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'category', 'price', 'stock', 'status', 'isFeatured', 'isNew'],
+    description: 'Сайтад зарагдах машинууд. "Нуусан" машин зөвхөн танд харагдана.',
+    defaultColumns: ['title', 'price', 'stock', 'status', 'category'],
+    hideAPIURL: true,
     listSearchableFields: ['title', 'sku', 'slug'],
     // Зөвхөн нийтлэгдсэн машин сайтад нээгдэнэ
     preview: (doc) =>
@@ -45,152 +48,207 @@ export const Products: CollectionConfig = {
   hooks: revalidateCollectionHooks,
   fields: [
     {
-      name: 'title',
-      label: 'Нэр',
-      type: 'text',
-      required: true,
-    },
-    slugField('title'),
-    {
       name: 'status',
-      label: 'Төлөв',
+      label: 'Сайтад харагдах уу?',
       type: 'select',
       required: true,
       defaultValue: 'draft',
       index: true,
       options: [
-        { label: 'Ноорог', value: 'draft' },
-        { label: 'Нийтлэгдсэн', value: 'published' },
+        { label: 'Нуусан (бэлдэж байна)', value: 'draft' },
+        { label: 'Сайтад харагдана', value: 'published' },
       ],
       admin: {
         position: 'sidebar',
-        description: 'Зөвхөн "Нийтлэгдсэн" машин сайтад харагдана',
+        description: 'Бэлэн болмогц "Сайтад харагдана" болгоод хадгална',
+        components: { Cell: '@/components/admin/Cells#ProductStatusCell' },
       },
     },
     {
       name: 'isFeatured',
-      label: 'Онцлох',
+      label: 'Онцлох машин',
       type: 'checkbox',
       defaultValue: false,
       index: true,
-      admin: { position: 'sidebar', description: 'Нүүр хуудасны "Онцлох" хэсэгт' },
+      admin: { position: 'sidebar', description: 'Нүүр хуудасны "Онцлох" хэсэгт гарна' },
     },
     {
       name: 'isNew',
-      label: 'Шинэ',
+      label: 'Шинэ машин',
       type: 'checkbox',
       defaultValue: false,
       index: true,
-      admin: { position: 'sidebar', description: 'Нүүр хуудасны "Шинэ" хэсэгт, "Шинэ" тэмдэгтэй' },
+      admin: {
+        position: 'sidebar',
+        description: '"Шинэ" тэмдэгтэй болж, нүүр хуудасны "Шинэ" хэсэгт гарна',
+      },
     },
+    // Хэсгийн нэрэнд таслал бүү хэрэглэ: Payload алдааны жагсаалтад замыг таслалаар салгадаг
     {
-      type: 'row',
+      label: 'Нэр ба үнэ',
+      type: 'collapsible',
       fields: [
         {
-          name: 'sku',
-          label: 'SKU',
+          name: 'title',
+          label: 'Машины нэр',
           type: 'text',
           required: true,
-          unique: true,
-          index: true,
-          validate: uniqueText('sku', 'Энэ SKU аль хэдийн ашиглагдсан байна'),
+          admin: { components: { Cell: '@/components/admin/Cells#ProductCell' } },
         },
-        {
-          name: 'category',
-          label: 'Ангилал',
-          type: 'relationship',
-          relationTo: 'categories',
-          required: true,
-          index: true,
-        },
-        {
-          name: 'scale',
-          label: 'Масштаб',
-          type: 'select',
-          required: true,
-          options: PRODUCT_SCALES.map((scale) => ({ label: scale, value: scale })),
-        },
-      ],
-    },
-    {
-      type: 'row',
-      fields: [
-        integerField({
-          name: 'price',
-          label: 'Үнэ (₮)',
-          required: true,
-          admin: { description: 'Бүхэл төгрөгөөр, хямдралгүй үнэ' },
-        }),
-        integerField({
-          name: 'stock',
-          label: 'Үлдэгдэл',
-          required: true,
-          defaultValue: 0,
-        }),
-      ],
-    },
-    {
-      name: 'images',
-      label: 'Зургууд',
-      type: 'upload',
-      relationTo: 'media',
-      hasMany: true,
-      required: true,
-      minRows: 1,
-      filterOptions: { mimeType: { contains: 'image' } },
-      admin: { description: 'Эхний зураг нүүр зураг болно. Чирж дарааллыг өөрчилнө.' },
-    },
-    {
-      name: 'video',
-      label: 'Видео',
-      type: 'upload',
-      relationTo: 'media',
-      filterOptions: { mimeType: { contains: 'video' } },
-    },
-    {
-      name: 'shortDescription',
-      label: 'Товч тайлбар',
-      type: 'textarea',
-      maxLength: 300,
-    },
-    {
-      name: 'description',
-      label: 'Дэлгэрэнгүй тайлбар',
-      type: 'richText',
-    },
-    {
-      name: 'specs',
-      label: 'Үзүүлэлтүүд',
-      labels: { singular: 'Үзүүлэлт', plural: 'Үзүүлэлтүүд' },
-      type: 'array',
-      admin: {
-        description:
-          'Жишээ: Хөтлөгч — RWD, Хурд — 25 км/ц, Батерей — 7.4V 1500mAh, Цэнэглэх хугацаа, Ажиллах хугацаа, Гироскоп, Нас',
-      },
-      fields: [
         {
           type: 'row',
           fields: [
-            { name: 'label', label: 'Нэр', type: 'text', required: true },
-            { name: 'value', label: 'Утга', type: 'text', required: true },
+            integerField({
+              name: 'price',
+              label: 'Үнэ (₮)',
+              required: true,
+              admin: {
+                description: 'Хямдралгүй үнэ, таслал зайгүй. Жишээ: 1250000',
+                components: { Cell: '@/components/admin/MoneyCell#MoneyCell' },
+              },
+            }),
+            integerField({
+              name: 'stock',
+              label: 'Үлдэгдэл (ширхэг)',
+              required: true,
+              defaultValue: 0,
+              admin: {
+                description: 'Зарагдах бүрт өөрөө хасагдана. 0 бол сайтад "Дууссан"',
+                components: { Cell: '@/components/admin/Cells#StockCell' },
+              },
+            }),
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'category',
+              label: 'Ангилал',
+              type: 'relationship',
+              relationTo: 'categories',
+              required: true,
+              index: true,
+            },
+            {
+              name: 'scale',
+              label: 'Хэмжээ (масштаб)',
+              type: 'select',
+              required: true,
+              options: PRODUCT_SCALES.map((scale) => ({ label: scale, value: scale })),
+            },
           ],
         },
       ],
     },
     {
-      name: 'inBox',
-      label: 'Хайрцагт багтсан зүйлс',
-      labels: { singular: 'Зүйл', plural: 'Зүйлс' },
-      type: 'array',
-      fields: [{ name: 'item', label: 'Зүйл', type: 'text', required: true }],
+      label: 'Зураг ба видео',
+      type: 'collapsible',
+      fields: [
+        {
+          name: 'images',
+          label: 'Зургууд',
+          type: 'upload',
+          relationTo: 'media',
+          hasMany: true,
+          required: true,
+          minRows: 1,
+          filterOptions: { mimeType: { contains: 'image' } },
+          admin: {
+            description: 'Эхний зураг нь каталогт харагдана. Чирж дарааллыг нь солино.',
+          },
+        },
+        {
+          name: 'video',
+          label: 'Видео (заавал биш)',
+          type: 'upload',
+          relationTo: 'media',
+          filterOptions: { mimeType: { contains: 'video' } },
+        },
+      ],
     },
     {
-      name: 'relatedProducts',
-      label: 'Холбоотой машинууд',
-      type: 'relationship',
-      relationTo: 'products',
-      hasMany: true,
-      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+      label: 'Тайлбар ба үзүүлэлт',
+      type: 'collapsible',
+      fields: [
+        {
+          name: 'shortDescription',
+          label: 'Товч тайлбар',
+          type: 'textarea',
+          maxLength: 300,
+          admin: { description: 'Үнийн доор харагдах 1–2 өгүүлбэр' },
+        },
+        {
+          name: 'description',
+          label: 'Дэлгэрэнгүй тайлбар',
+          type: 'richText',
+        },
+        {
+          name: 'specs',
+          label: 'Үзүүлэлтүүд',
+          labels: { singular: 'Үзүүлэлт', plural: 'Үзүүлэлтүүд' },
+          type: 'array',
+          admin: {
+            description: 'Жишээ: Хурд — 25 км/ц, Батерей — 7.4V 1500mAh, Ажиллах хугацаа — 20 мин',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'label', label: 'Юу', type: 'text', required: true },
+                { name: 'value', label: 'Хэд', type: 'text', required: true },
+              ],
+            },
+          ],
+        },
+        {
+          name: 'inBox',
+          label: 'Хайрцагт юу байгаа вэ',
+          labels: { singular: 'Зүйл', plural: 'Зүйлс' },
+          type: 'array',
+          admin: { description: 'Жишээ: Удирдлага, цэнэглэгч, батерей' },
+          fields: [{ name: 'item', label: 'Зүйл', type: 'text', required: true }],
+        },
+      ],
+    },
+    {
+      label: 'Нэмэлт (заавал биш)',
+      type: 'collapsible',
+      admin: { initCollapsed: true },
+      fields: [
+        {
+          name: 'relatedProducts',
+          label: 'Хамт санал болгох машинууд',
+          type: 'relationship',
+          relationTo: 'products',
+          hasMany: true,
+          filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+          admin: { description: 'Хоосон бол ижил ангиллын машинууд гарна' },
+        },
+        slugField('title'),
+        {
+          name: 'sku',
+          label: 'Барааны код (SKU)',
+          type: 'text',
+          required: true,
+          unique: true,
+          index: true,
+          validate: uniqueText('sku', 'Энэ код аль хэдийн ашиглагдсан байна'),
+          admin: {
+            className: 'auto-filled',
+            description: 'Өөрийн дотоод код. Хоосон үлдээвэл нэрээс автоматаар үүснэ.',
+          },
+          hooks: {
+            beforeValidate: [
+              ({ value, siblingData }) => {
+                if (typeof value === 'string' && value.trim()) return value.trim()
+                const title = siblingData?.title
+                return typeof title === 'string' ? slugify(title).toUpperCase() : value
+              },
+            ],
+          },
+        },
+      ],
     },
   ],
 }

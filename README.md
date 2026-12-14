@@ -64,6 +64,9 @@ Dev горимд Payload DB schema-г автоматаар push хийнэ (migr
 | `ASSETS`                   | Static assets | `.open-next/assets` | OpenNext-ийн статик файлууд                                                                          |
 | `NEXT_INC_CACHE_R2_BUCKET` | R2 bucket     | `ubdrift-cache`     | Дэлгүүрийн data cache-ийн утгууд (OpenNext)                                                          |
 | `NEXT_TAG_CACHE_D1`        | D1 database   | `ubdrift-web`       | Кэш шинэчлэх тэмдэглэл (`revalidations` хүснэгт, deploy өөрөө үүсгэнэ)                               |
+| `IMAGES`                   | Images        | —                   | Зургийг дэлгэцэд тохируулж жижигсгэх (`src/app/img`). Бэлэн хувилбарууд `ubdrift-cache` → `img/`     |
+
+`vars.SITE_URL` нь сайтын үндсэн хаяг: canonical, sitemap, OG зураг, имэйлийн холбоосонд орно. Домэйн солиход засна.
 
 Binding-ийн **нэрийг** (`D1`, `R2`) код ашигладаг тул солихгүй. Нөөцийн нэр (`database_name`, `bucket_name`) болон
 `database_id`-г өөрийн Cloudflare бүртгэлийн утгаар солино. `cloudflare-env.d.ts` нь `pnpm generate:types:cloudflare`-аар үүсдэг.
@@ -72,17 +75,40 @@ Staging орчин хэрэгтэй бол `wrangler.jsonc` доторх `env.st
 
 ## Дэлгүүрийг admin-аас удирдах
 
-| Сайт дээр                                                             | Admin цэс                           |
-| --------------------------------------------------------------------- | ----------------------------------- |
-| Нүүрний баннер (зураг/видео, гар утасны хувилбар, дараалал, хугацаа)  | Нүүр хуудас → Баннерууд             |
-| Нүүрний хэсгүүдийн дараалал, гарчиг, нуух; давуу талууд; доод уриалга | Нүүр хуудас → Нүүр хуудасны хэсгүүд |
-| Сэтгэгдэл ("Нүүр хуудсанд харуулах"-ыг чагтална)                      | Нүүр хуудас → Сэтгэгдлүүд           |
-| Онцлох, шинэ машин                                                    | Дэлгүүр → Машинууд                  |
-| Хямдрал                                                               | Дэлгүүр → Хямдралууд                |
-| Утас, хаяг, лого, зарлал, хүргэлтийн үнэ                              | Систем → Тохиргоо                   |
+| Сайт дээр                                                             | Admin цэс                      |
+| --------------------------------------------------------------------- | ------------------------------ |
+| Нүүрний баннер (зураг/видео, гар утасны хувилбар, дараалал, хугацаа)  | Сайтын нүүр хуудас → Баннер    |
+| Нүүрний хэсгүүдийн дараалал, гарчиг, нуух; давуу талууд; доод уриалга | Сайтын нүүр хуудас → Хэсгүүд   |
+| Сэтгэгдэл ("Нүүр хуудсанд харуулах"-ыг чагтална)                      | Сайтын нүүр хуудас → Сэтгэгдэл |
+| Онцлох, шинэ машин                                                    | Машинууд                       |
+| Хямдрал                                                               | Хямдрал                        |
+| Утас, хаяг, лого, зарлал, хүргэлтийн үнэ                              | Бусад → Тохиргоо               |
+| Захиалгын мэдэгдэл очих имэйл                                         | Бусад → Тохиргоо               |
 
-Хоосон хэсэг сайтад өөрөө нуугдана. Нийтийн өгөгдлийг `storefront` tag-аар кэшилдэг бөгөөд admin-д хадгалах, устгах бүрт
+Admin-ы өнгө, хэмжээ `src/app/(payload)/custom.scss`-д, зүүн цэс `src/components/admin/AdminNavLinks.tsx`-д байна:
+шинэ collection нэмбэл цэсэнд нь гараар нэмнэ. Хоосон хэсэг сайтад өөрөө нуугдана. Нийтийн өгөгдлийг `storefront` tag-аар кэшилдэг бөгөөд admin-д хадгалах, устгах бүрт
 шууд шинэчилнэ (`src/hooks/revalidateStorefront.ts`). Үнэ, хямдралын хугацааг request бүрт тооцно; сагс, checkout кэш ашиглахгүй.
+
+## Захиалга
+
+Төлөв (`src/lib/orders/status.ts`): төлбөр хүлээж буй → төлөгдсөн → бэлтгэж буй → илгээсэн → хүргэгдсэн.
+
+- QPay төлбөр орвол өөрөө "Төлөгдсөн" болж, үлдэгдэл хасагдаж, захиалагч болон admin-д имэйл очно.
+- Бэлэн, дансаар авсан бол admin "Төлөгдсөн" болгоно: үлдэгдэл, имэйл адилхан ажиллаж, QPay нэхэмжлэх хаагдана.
+- Төлөгдсөн захиалгыг цуцлахад барааг үлдэгдэлд буцаах эсэхийг заавал сонгоно. Цуцалсан захиалгыг сэргээхгүй.
+  **Мөнгө буцаалт автомат биш**, QPay merchant эсвэл банкаар өөрөө хийнэ.
+- Захиалга доторх "Хэвлэх" товч хүргэлтийн A4 хуудас нээнэ (`/print/orders/<id>`, зөвхөн admin).
+- Захиалагч төлвөө `/order/<дугаар>` дээр утсаараа шалгана.
+
+## Имэйл (Brevo)
+
+1. <https://www.brevo.com> дээр бүртгүүлнэ (үнэгүй багц: өдөрт 300 имэйл).
+2. Senders, Domains & Dedicated IPs → Senders дээр илгээгчийн хаягаа нэмж баталгаажуулна.
+3. SMTP & API → API Keys дээр түлхүүр үүсгэнэ.
+4. `pnpm wrangler secret put BREVO_API_KEY`, `pnpm wrangler secret put EMAIL_FROM` (баталгаажуулсан хаяг).
+
+Хоёулаа хоосон бол имэйл илгээхгүй, захиалга хэвийн явна. Өөрийн домэйнгүй (gmail.com г.м.) илгээгчийн имэйл Spam руу
+орж болзошгүй: домэйн авмагц Brevo → Domains дээр DNS бичлэгээр (DKIM, DMARC) баталгаажуулж `EMAIL_FROM`-оо солино.
 
 ## Media ба upload
 
@@ -91,7 +117,11 @@ Staging орчин хэрэгтэй бол `wrangler.jsonc` доторх `env.st
 - `clientUploads: true`: admin-аас upload хийхэд файл сервер рүү нэг том request болж очихгүй. Браузер файлыг 5MB-ийн
   хэсгүүдэд хувааж `/api/storage-r2-multi-part-upload` endpoint-оор R2 multipart upload хийнэ. Иймээс том видео Workers-ийн
   request body хязгаарт (100MB) тээглэхгүй. Хэсэг бүр Worker-ээр дамжина (presigned URL биш), нэмэлт R2 API key, CORS хэрэггүй.
-- Файл `/api/media/file/<filename>` замаар Payload-ээр дамжин уншигдана.
+- Upload хийхээс өмнө admin-ы браузер файлыг багасгана (`MediaShrinkProvider`): зураг 1920px WebP
+  (`lib/shrink-image.ts`), видео 720p MP4 (`lib/shrink-video.ts`, `mediabunny`). Байршлын (GPS) мэдээлэл хасагдана.
+  Видеог Chrome дээр оруулахыг зөвлөнө. Багасгасны дараа 50MB-аас том файл орохгүй.
+- Эх файл `/api/media/file/<filename>` замаар, дэлгэцэд тохирсон хувилбар `/img/<өргөн>/<filename>` замаар уншигдана.
+  Cloudflare Images-ийн үнэгүй багц сард 5,000 шинэ хувилбар хийнэ (нэг зураг хамгийн ихдээ 6). Хэтэрвэл эх зураг нь харагдана.
 
 ## Орчны хувьсагч, нууц утга
 
@@ -106,6 +136,8 @@ pnpm wrangler secret put QPAY_BASE_URL         # sandbox: https://merchant-sandb
 pnpm wrangler secret put QPAY_INVOICE_CODE
 pnpm wrangler secret put QPAY_CALLBACK_URL     # https://<домэйн>/api/qpay/callback
 pnpm wrangler secret put QPAY_CALLBACK_SECRET  # openssl rand -hex 32
+pnpm wrangler secret put BREVO_API_KEY
+pnpm wrangler secret put EMAIL_FROM
 ```
 
 QPay нь callback-ийг интернэтээс дууддаг тул локал сервер рүү ирэхгүй. Төлбөрийн хуудас төлөвөө тогтмол асууж,
@@ -155,6 +187,53 @@ pnpm run deploy
 
 Дараагийн удаа: `pnpm run deploy` (migration → build → deploy).
 
+GitHub руу push хийхэд Cloudflare Workers Builds app-ыг өөрөө deploy хийдэг ч **migration ажиллуулдаггүй**.
+Шинэ migration-тай бол push хийхээс өмнө `pnpm run deploy:database` ажиллуулна, эс бөгөөс сайт алдаа өгнө.
+
+## Shopify-аас шилжих
+
+Хуучин холбоосууд 301-ээр шилжинэ (`next.config.ts`):
+
+| Shopify                                                  | Шинэ                      |
+| -------------------------------------------------------- | ------------------------- |
+| `/products/<handle>`, `/collections/*/products/<handle>` | `/cars/<handle>`          |
+| `/collections/<handle>`                                  | `/cars?category=<handle>` |
+| `/collections/all`                                       | `/cars`                   |
+| `/collections`                                           | `/categories`             |
+| `/pages/contact`                                         | `/contact`                |
+
+Машин, ангиллын **slug нь Shopify handle-тай яг ижил** байх ёстой (Shopify admin → Products → Search engine listing → URL handle).
+
+## Production шилжилтийн checklist
+
+Deploy-оос өмнө:
+
+- [ ] `pnpm run deploy:database`: remote D1 migration
+- [ ] `pnpm wrangler secret list`: `PAYLOAD_SECRET`, `QPAY_*` (6), `BREVO_API_KEY`, `EMAIL_FROM` бүгд байгаа
+- [ ] QPay **production** эрх: `QPAY_BASE_URL=https://merchant.qpay.mn`, production `QPAY_USERNAME`, `QPAY_PASSWORD`, `QPAY_INVOICE_CODE`
+
+Домэйн:
+
+- [ ] Домэйны DNS-ийг Cloudflare руу шилжүүлж, Workers & Pages → ubdrift-web → Settings → Domains & Routes дээр нэмнэ
+- [ ] `wrangler.jsonc` → `vars.SITE_URL`-ыг шинэ домэйн болгоно
+- [ ] `QPAY_CALLBACK_URL=https://<домэйн>/api/qpay/callback`
+- [ ] Brevo дээр домэйноо баталгаажуулж `EMAIL_FROM`-оо солино
+- [ ] Google Search Console-д домэйноо нэмж `/sitemap.xml`-ээ илгээнэ
+
+Хамгаалалт:
+
+- [ ] Cloudflare → Notifications → Billing → Usage Based Billing: хэрэглээ өсвөл имэйл авах мэдэгдэл
+- [ ] D1 backup: Time Travel сүүлийн 30 хоногийг өөрөө хадгална. Нэмээд долоо хоног бүр татаж авна:
+      `pnpm wrangler d1 export ubdrift-web --remote --output=backup-$(date +%F).sql`.
+      Файлд захиалагчийн мэдээлэл байгаа тул git-д оруулахгүй, нууц газар хадгална.
+
+Эцсийн шалгалт:
+
+- [ ] Хямд туршилтын бараагаар бодит QPay төлбөр: "Төлөгдсөн" болсон, үлдэгдэл хасагдсан, хоёр имэйл очсон
+- [ ] Admin → Тохиргоо: нэр, утас, хаяг, хүргэлтийн үнэ, мэдэгдлийн имэйл
+- [ ] Хуучин Shopify-ийн 3–4 холбоос зөв машин руу очиж байна
+- [ ] Shopify дэлгүүрээ дээрх бүгд ажилласны дараа хаана
+
 ## Бүтэц
 
 ```
@@ -162,6 +241,9 @@ src/
   app/
     (frontend)/   # дэлгүүрийн хуудсууд
     (payload)/    # Payload admin болон API (template-ийнх, гараар засахгүй)
+    (print)/      # хүргэлтийн хуудас (A4)
+    api/qpay/     # QPay callback, төлөв
+    img/          # зургийг жижигсгэж өгөх route
   collections/    # Payload collections
   migrations/     # D1 migration-ууд (payload migrate:create)
   payload.config.ts

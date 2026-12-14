@@ -136,6 +136,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Төлөгдсөн захиалгыг бэлтгээд хүргэлтэд гаргана. Дугаар, утас, нэрээр нь хайж болно.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
  */
@@ -143,13 +145,11 @@ export interface Order {
   id: number;
   orderNumber: string;
   status: 'pending_payment' | 'paid' | 'preparing' | 'shipped' | 'delivered' | 'cancelled';
+  restock?: ('yes' | 'no') | null;
   /**
-   * Зөвхөн admin харна
+   * Захиалагчид харагдахгүй
    */
   adminNote?: string | null;
-  /**
-   * Захиалга үүсэх үеийн хуулбар (snapshot)
-   */
   items: {
     productId: number;
     title: string;
@@ -167,6 +167,7 @@ export interface Order {
   customer: {
     name: string;
     phone: string;
+    email?: string | null;
     district?:
       | (
           | 'baganuur'
@@ -184,10 +185,6 @@ export interface Order {
     note?: string | null;
   };
   deliveryMethod: 'ub_delivery' | 'countryside' | 'pickup';
-  qpayInvoiceId?: string | null;
-  /**
-   * Төлбөрийн хуудсанд: QR, банкны deeplink, хугацаа (lib/orders/invoice.ts)
-   */
   qpayInvoice?:
     | {
         [k: string]: unknown;
@@ -198,6 +195,7 @@ export interface Order {
     | boolean
     | null;
   paidAt?: string | null;
+  qpayInvoiceId?: string | null;
   paymentRaw?:
     | {
         [k: string]: unknown;
@@ -211,41 +209,44 @@ export interface Order {
   createdAt: string;
 }
 /**
+ * Сайтад зарагдах машинууд. "Нуусан" машин зөвхөн танд харагдана.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
 export interface Product {
   id: number;
-  title: string;
   /**
-   * Хоосон үлдээвэл нэрээс автоматаар үүснэ. Жишээ: toyota-ae86
-   */
-  slug: string;
-  /**
-   * Зөвхөн "Нийтлэгдсэн" машин сайтад харагдана
+   * Бэлэн болмогц "Сайтад харагдана" болгоод хадгална
    */
   status: 'draft' | 'published';
   /**
-   * Нүүр хуудасны "Онцлох" хэсэгт
+   * Нүүр хуудасны "Онцлох" хэсэгт гарна
    */
   isFeatured?: boolean | null;
   /**
-   * Нүүр хуудасны "Шинэ" хэсэгт, "Шинэ" тэмдэгтэй
+   * "Шинэ" тэмдэгтэй болж, нүүр хуудасны "Шинэ" хэсэгт гарна
    */
   isNew?: boolean | null;
-  sku: string;
+  title: string;
+  /**
+   * Хямдралгүй үнэ, таслал зайгүй. Жишээ: 1250000
+   */
+  price: number;
+  /**
+   * Зарагдах бүрт өөрөө хасагдана. 0 бол сайтад "Дууссан"
+   */
+  stock: number;
   category: number | Category;
   scale: '1:8' | '1:10' | '1:12' | '1:14' | '1:16' | '1:18' | '1:24' | '1:28' | '1:43';
   /**
-   * Бүхэл төгрөгөөр, хямдралгүй үнэ
-   */
-  price: number;
-  stock: number;
-  /**
-   * Эхний зураг нүүр зураг болно. Чирж дарааллыг өөрчилнө.
+   * Эхний зураг нь каталогт харагдана. Чирж дарааллыг нь солино.
    */
   images: (number | Media)[];
   video?: (number | null) | Media;
+  /**
+   * Үнийн доор харагдах 1–2 өгүүлбэр
+   */
   shortDescription?: string | null;
   description?: {
     root: {
@@ -263,7 +264,7 @@ export interface Product {
     [k: string]: unknown;
   } | null;
   /**
-   * Жишээ: Хөтлөгч — RWD, Хурд — 25 км/ц, Батерей — 7.4V 1500mAh, Цэнэглэх хугацаа, Ажиллах хугацаа, Гироскоп, Нас
+   * Жишээ: Хурд — 25 км/ц, Батерей — 7.4V 1500mAh, Ажиллах хугацаа — 20 мин
    */
   specs?:
     | {
@@ -272,29 +273,45 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Жишээ: Удирдлага, цэнэглэгч, батерей
+   */
   inBox?:
     | {
         item: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Хоосон бол ижил ангиллын машинууд гарна
+   */
   relatedProducts?: (number | Product)[] | null;
+  /**
+   * Хоосон үлдээвэл нэрээс автоматаар үүснэ. Хуваалцсан холбоос эвдрэх тул дараа нь бүү соль.
+   */
+  slug: string;
+  /**
+   * Өөрийн дотоод код. Хоосон үлдээвэл нэрээс автоматаар үүснэ.
+   */
+  sku: string;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Сайтын "Ангилал" хуудас болон машин хайх шүүлтүүрт харагдана.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
   id: number;
   name: string;
-  /**
-   * Хоосон үлдээвэл нэрээс автоматаар үүснэ. Жишээ: toyota-ae86
-   */
-  slug: string;
   description?: string | null;
   image?: (number | null) | Media;
+  /**
+   * Хоосон үлдээвэл нэрээс автоматаар үүснэ. Хуваалцсан холбоос эвдрэх тул дараа нь бүү соль.
+   */
+  slug: string;
   /**
    * Бага тоо түрүүнд харагдана
    */
@@ -303,13 +320,15 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Сайтад ашигласан бүх зураг, видео. Оруулахад өөрөө багасдаг тул утсаараа авсан файлаа шууд оруулж болно.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
   /**
-   * Зургийг харж чадахгүй хүнд зориулсан товч тайлбар
+   * Хоосон орхиж болно. Бичвэл Google хайлтад тустай. Жишээ: Улаан drift машин урд талаас
    */
   alt: string;
   _objectKey?: string | null;
@@ -324,15 +343,20 @@ export interface Media {
   height?: number | null;
 }
 /**
+ * Хямдарсан үнэ сайтад өөрөө тооцогдоно, машины үнийг засах хэрэггүй. Нэг машинд хэд хэдэн хямдрал таарвал хамгийн ашигтай нь үйлчилнэ.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "discounts".
  */
 export interface Discount {
   id: number;
+  /**
+   * Зөвхөн танд харагдана. Жишээ: Шинэ жилийн хямдрал
+   */
   name: string;
   type: 'percent' | 'fixed';
   /**
-   * Хувь бол 1–100, тогтмол бол нэг ширхэгт хасах ₮
+   * 20% бол 20 гэж, 50,000₮ бол 50000 гэж бичнэ
    */
   value: number;
   appliesTo: 'all' | 'categories' | 'products';
@@ -345,14 +369,14 @@ export interface Discount {
    */
   startsAt?: string | null;
   /**
-   * Хоосон бол хугацаагүй
+   * Хоосон бол өөрөө дуусахгүй
    */
   endsAt?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
- * Нүүр хуудасны хамгийн дээд зураг/видео. Олон баннер идэвхтэй бол ээлжлэн харагдана. Зураг 1920×900 орчим, гар утсанд 900×1200 орчим байвал тохиромжтой.
+ * Нүүр хуудасны хамгийн дээд талын том зураг эсвэл видео. Хэд хэдэн баннер идэвхтэй бол ээлжлэн харагдана.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "banners".
@@ -360,20 +384,20 @@ export interface Discount {
 export interface Banner {
   id: number;
   type: 'image' | 'video';
+  /**
+   * Хэвтээ байрлалтай, 1920×900 орчим
+   */
   media: number | Media;
   /**
-   * Хоосон бол desktop медиа ашиглагдана
+   * Босоо байрлалтай, 900×1200 орчим. Хоосон бол дээрхийг ашиглана.
    */
   mobileMedia?: (number | null) | Media;
-  /**
-   * Видео ачаалагдах хүртэл харагдах зураг
-   */
   poster?: (number | null) | Media;
   heading: string;
   subheading?: string | null;
   ctaLabel?: string | null;
   /**
-   * Жишээ: /cars/toyota-ae86 эсвэл https://...
+   * Жишээ: /cars (бүх машин) эсвэл /cars/toyota-ae86
    */
   ctaLink?: string | null;
   /**
@@ -386,7 +410,7 @@ export interface Banner {
    */
   startsAt?: string | null;
   /**
-   * Хоосон бол хугацаагүй
+   * Хоосон бол өөрөө дуусахгүй
    */
   endsAt?: string | null;
   updatedAt: string;
@@ -417,6 +441,8 @@ export interface Testimonial {
   createdAt: string;
 }
 /**
+ * Энд бүртгэлтэй хүн бүр дэлгүүрийг бүрэн удирдана. Зөвхөн итгэдэг хүнээ нэмнэ.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -548,6 +574,7 @@ export interface PayloadMigration {
 export interface OrdersSelect<T extends boolean = true> {
   orderNumber?: T;
   status?: T;
+  restock?: T;
   adminNote?: T;
   items?:
     | T
@@ -570,14 +597,15 @@ export interface OrdersSelect<T extends boolean = true> {
     | {
         name?: T;
         phone?: T;
+        email?: T;
         district?: T;
         address?: T;
         note?: T;
       };
   deliveryMethod?: T;
-  qpayInvoiceId?: T;
   qpayInvoice?: T;
   paidAt?: T;
+  qpayInvoiceId?: T;
   paymentRaw?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -587,16 +615,14 @@ export interface OrdersSelect<T extends boolean = true> {
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
   status?: T;
   isFeatured?: T;
   isNew?: T;
-  sku?: T;
-  category?: T;
-  scale?: T;
+  title?: T;
   price?: T;
   stock?: T;
+  category?: T;
+  scale?: T;
   images?: T;
   video?: T;
   shortDescription?: T;
@@ -615,6 +641,8 @@ export interface ProductsSelect<T extends boolean = true> {
         id?: T;
       };
   relatedProducts?: T;
+  slug?: T;
+  sku?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -624,9 +652,9 @@ export interface ProductsSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
   description?: T;
   image?: T;
+  slug?: T;
   order?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -807,6 +835,8 @@ export interface HomePage {
   createdAt?: string | null;
 }
 /**
+ * Дэлгүүрийн нэр, холбоо барих мэдээлэл, хүргэлтийн үнэ.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
@@ -816,6 +846,10 @@ export interface SiteSetting {
   logo?: (number | null) | Media;
   phone?: string | null;
   address?: string | null;
+  /**
+   * Захиалга төлөгдөх бүрт энэ хаяг руу имэйл очно. Хоосон бол бүх admin хэрэглэгч рүү илгээнэ.
+   */
+  orderEmail?: string | null;
   socialLinks?:
     | {
         platform: 'facebook' | 'instagram' | 'tiktok' | 'youtube';
@@ -826,6 +860,9 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Сайтын хамгийн дээд талын нарийн мөр. Жишээ: Шинэ жилд 20% хямдрал
+   */
   announcementBar?: {
     isActive?: boolean | null;
     text?: string | null;
@@ -854,7 +891,7 @@ export interface SiteSetting {
       | null;
     countrysideFee?: number | null;
     /**
-     * Сагсны дүн үүнээс их буюу тэнцүү бол хүргэлт үнэгүй. Хоосон бол хэрэглэхгүй.
+     * Жишээ: 500000. Хоосон бол хүргэлт үргэлж төлбөртэй.
      */
     freeShippingThreshold?: number | null;
   };
@@ -902,6 +939,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   logo?: T;
   phone?: T;
   address?: T;
+  orderEmail?: T;
   socialLinks?:
     | T
     | {

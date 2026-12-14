@@ -5,6 +5,7 @@ import type { Order } from '@/payload-types'
 import { loadCartQuote } from '../cart/load-quote'
 import { parseQuoteRequest } from '../cart/quote'
 import { validateCheckout, type CheckoutErrors } from '../checkout/schema'
+import { errorMessage, log } from '../log'
 import { calculateOrderTotal, resolveDeliveryFee } from '../pricing'
 import { issueInvoice } from './invoice'
 import { generateOrderNumber } from './number'
@@ -98,6 +99,7 @@ export async function createOrder(
     customer: {
       name: customer.name,
       phone: customer.phone,
+      email: customer.email,
       district: customer.district,
       address: customer.address,
       note: customer.note,
@@ -123,15 +125,10 @@ export async function createOrder(
     await issueInvoice(payload, order)
   } catch (error) {
     // Захиалга үүссэн; төлбөрийн хуудас "Дахин үүсгэх"-ээр invoice-ийг дахин оролдоно
-    console.error(
-      JSON.stringify({
-        level: 'error',
-        scope: 'orders.create',
-        msg: 'invoice үүсгэж чадсангүй',
-        orderNumber: order.orderNumber,
-        error: (error as Error).message,
-      }),
-    )
+    log('error', 'orders.create', 'invoice үүсгэж чадсангүй', {
+      orderNumber: order.orderNumber,
+      error: errorMessage(error),
+    })
   }
 
   return { ok: true, orderNumber: order.orderNumber }

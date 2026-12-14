@@ -26,7 +26,10 @@ export const Discounts: CollectionConfig = {
   admin: {
     group: 'Дэлгүүр',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'type', 'value', 'appliesTo', 'isActive', 'startsAt', 'endsAt'],
+    description:
+      'Хямдарсан үнэ сайтад өөрөө тооцогдоно, машины үнийг засах хэрэггүй. Нэг машинд хэд хэдэн хямдрал таарвал хамгийн ашигтай нь үйлчилнэ.',
+    defaultColumns: ['name', 'value', 'appliesTo', 'isActive', 'endsAt'],
+    hideAPIURL: true,
   },
   access: {
     read: readActiveOrAdmin,
@@ -38,30 +41,34 @@ export const Discounts: CollectionConfig = {
   fields: [
     {
       name: 'name',
-      label: 'Нэр',
+      label: 'Хямдралын нэр',
       type: 'text',
       required: true,
+      admin: { description: 'Зөвхөн танд харагдана. Жишээ: Шинэ жилийн хямдрал' },
     },
     {
       type: 'row',
       fields: [
         {
           name: 'type',
-          label: 'Төрөл',
+          label: 'Яаж хямдруулах вэ',
           type: 'select',
           required: true,
           defaultValue: 'percent',
           options: [
             { label: 'Хувиар (%)', value: 'percent' },
-            { label: 'Тогтмол дүн (₮)', value: 'fixed' },
+            { label: 'Төгрөгөөр (₮)', value: 'fixed' },
           ],
         },
         integerField({
           name: 'value',
-          label: 'Хэмжээ',
+          label: 'Хэдээр',
           required: true,
           min: 1,
-          admin: { description: 'Хувь бол 1–100, тогтмол бол нэг ширхэгт хасах ₮' },
+          admin: {
+            description: '20% бол 20 гэж, 50,000₮ бол 50000 гэж бичнэ',
+            components: { Cell: '@/components/admin/Cells#DiscountValueCell' },
+          },
           check: (value, siblingData) =>
             siblingData.type === 'percent' && value > 100 ? 'Хувь 100-аас их байж болохгүй' : true,
         }),
@@ -69,7 +76,7 @@ export const Discounts: CollectionConfig = {
     },
     {
       name: 'appliesTo',
-      label: 'Хамрах хүрээ',
+      label: 'Аль машинд үйлчлэх вэ',
       type: 'select',
       required: true,
       defaultValue: 'all',
@@ -105,7 +112,7 @@ export const Discounts: CollectionConfig = {
     },
     {
       name: 'showBadge',
-      label: 'Хямдралын тэмдэг харуулах',
+      label: 'Зураг дээр "-20%" тэмдэг харуулах',
       type: 'checkbox',
       defaultValue: true,
       admin: { position: 'sidebar' },

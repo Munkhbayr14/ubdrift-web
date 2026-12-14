@@ -48,7 +48,11 @@ export function ProductCard({
             alt={product.image.alt}
             width={product.image.width}
             height={product.image.height}
-            unoptimized
+            sizes={
+              lead
+                ? '(min-width: 80rem) 39rem, (min-width: 64rem) 50vw, 100vw'
+                : '(min-width: 80rem) 19rem, (min-width: 64rem) 25vw, 50vw'
+            }
             loading={priority ? 'eager' : 'lazy'}
             fetchPriority={priority ? 'high' : undefined}
             className={cn(

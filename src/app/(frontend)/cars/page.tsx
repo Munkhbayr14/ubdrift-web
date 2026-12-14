@@ -20,6 +20,9 @@ import {
 
 type CarsPageProps = { searchParams: Promise<RawSearchParams> }
 
+/** Гар утсанд ачаалмагц харагдах 2×2 карт: зургийг нь lazy хийвэл LCP удааширна */
+const PRIORITY_IMAGES = 4
+
 const DEFAULT_DESCRIPTION =
   'RC drift машинууд: RWD дрифт, 4WD, мини машинууд. Ангилал, масштаб, үнээр шүүж сонгоно уу.'
 
@@ -120,7 +123,11 @@ export default async function CarsPage({ searchParams }: CarsPageProps) {
                 <ul className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
                   {visible.map((product, index) => (
                     <li key={product.id} className="flex">
-                      <ProductCard product={product} priority={index < 2} className="w-full" />
+                      <ProductCard
+                        product={product}
+                        priority={index < PRIORITY_IMAGES}
+                        className="w-full"
+                      />
                     </li>
                   ))}
                 </ul>

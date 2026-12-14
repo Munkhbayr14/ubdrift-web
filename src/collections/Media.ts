@@ -4,14 +4,21 @@ import type { CollectionConfig } from 'payload'
 import { anyone, isAdmin } from '@/access'
 import { blockDeleteInUse } from '@/hooks/blockDeleteInUse'
 import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
+import { resizedImageUrl } from '@/lib/image-loader'
+
+/** Тайлбаргүй оруулсан зургийн alt. Олон зураг зэрэг оруулахад бүрд нь бичихийг шаардахгүй. */
+const DEFAULT_ALT = 'RC машин'
 
 export const Media: CollectionConfig = {
   slug: 'media',
-  labels: { singular: 'Медиа', plural: 'Медиа' },
+  labels: { singular: 'Зураг, видео', plural: 'Зураг, видео' },
   admin: {
-    group: 'Агуулга',
+    group: 'Систем',
+    description:
+      'Сайтад ашигласан бүх зураг, видео. Оруулахад өөрөө багасдаг тул утсаараа авсан файлаа шууд оруулж болно.',
+    hideAPIURL: true,
     useAsTitle: 'alt',
-    defaultColumns: ['filename', 'alt', 'mimeType', 'filesize', 'updatedAt'],
+    defaultColumns: ['filename', 'alt', 'updatedAt'],
   },
   access: {
     read: anyone,
@@ -40,10 +47,19 @@ export const Media: CollectionConfig = {
   fields: [
     {
       name: 'alt',
-      label: 'Тайлбар (alt)',
+      label: 'Тайлбар',
       type: 'text',
       required: true,
-      admin: { description: 'Зургийг харж чадахгүй хүнд зориулсан товч тайлбар' },
+      hooks: {
+        beforeValidate: [
+          ({ value }) => (typeof value === 'string' && value.trim() ? value.trim() : DEFAULT_ALT),
+        ],
+      },
+      admin: {
+        className: 'auto-filled',
+        description:
+          'Хоосон орхиж болно. Бичвэл Google хайлтад тустай. Жишээ: Улаан drift машин урд талаас',
+      },
     },
   ],
   upload: {
@@ -51,5 +67,15 @@ export const Media: CollectionConfig = {
     crop: false,
     focalPoint: false,
     mimeTypes: ['image/*', 'video/*'],
+    // Жагсаалтад бүтэн хэмжээний зураг татахгүй
+    adminThumbnail: ({ doc }) =>
+      typeof doc.url === 'string' && String(doc.mimeType).startsWith('image/')
+        ? resizedImageUrl(doc.url, 320)
+        : null,
+    // Видео, бүтэн хэмжээний зургийг зочин хуудас солих бүрт дахин татахгүй
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'public, max-age=604800')
+      return headers
+    },
   },
 }

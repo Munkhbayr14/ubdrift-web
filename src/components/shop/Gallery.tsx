@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon, PlayIcon } from '@/components/ui/icons'
 import { cn } from '@/lib/cn'
+import { resizedImageUrl } from '@/lib/image-loader'
 import { snapTrackClasses, useSnapTrack } from '@/lib/use-snap-track'
 
 export type GallerySlide =
@@ -71,7 +72,7 @@ export function Gallery({ slides, title }: GalleryProps) {
                     alt={slide.alt}
                     width={slide.width}
                     height={slide.height}
-                    unoptimized
+                    sizes="(min-width: 80rem) 44rem, (min-width: 64rem) 55vw, 100vw"
                     loading={index === 0 ? 'eager' : 'lazy'}
                     fetchPriority={index === 0 ? 'high' : undefined}
                     className="size-full object-contain"
@@ -83,7 +84,7 @@ export function Gallery({ slides, title }: GalleryProps) {
                   controls
                   playsInline
                   preload="metadata"
-                  poster={slide.poster}
+                  poster={slide.poster ? resizedImageUrl(slide.poster, 800) : undefined}
                   aria-label={slide.alt}
                   className="size-full bg-black object-contain"
                 >
@@ -144,9 +145,7 @@ export function Gallery({ slides, title }: GalleryProps) {
                     alt=""
                     width={160}
                     height={160}
-                    unoptimized
-                    // Том зурагтай ижил файл, дэлгэцийн дээд хэсэгт харагдана
-                    loading="eager"
+                    sizes="5rem"
                     className="size-full object-cover"
                   />
                 ) : null}
@@ -214,7 +213,7 @@ function Lightbox({ images, start, onClose }: LightboxProps) {
               alt={image.alt}
               width={image.width}
               height={image.height}
-              unoptimized
+              sizes="100vw"
               className="max-h-full w-auto max-w-full object-contain"
             />
           </div>

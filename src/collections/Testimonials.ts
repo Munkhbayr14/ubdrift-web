@@ -17,6 +17,7 @@ export const Testimonials: CollectionConfig = {
     preview: () => '/#testimonials',
     useAsTitle: 'name',
     defaultColumns: ['name', 'rating', 'product', 'showOnHome', 'order'],
+    hideAPIURL: true,
   },
   defaultSort: 'order',
   access: {
@@ -29,7 +30,7 @@ export const Testimonials: CollectionConfig = {
   fields: [
     {
       name: 'name',
-      label: 'Нэр',
+      label: 'Худалдан авагчийн нэр',
       type: 'text',
       required: true,
     },
@@ -41,7 +42,7 @@ export const Testimonials: CollectionConfig = {
     },
     integerField({
       name: 'rating',
-      label: 'Үнэлгээ (1–5)',
+      label: 'Хэдэн од (1–5)',
       required: true,
       min: 1,
       max: 5,
@@ -49,14 +50,14 @@ export const Testimonials: CollectionConfig = {
     }),
     {
       name: 'avatar',
-      label: 'Зураг',
+      label: 'Хүний зураг (заавал биш)',
       type: 'upload',
       relationTo: 'media',
       filterOptions: { mimeType: { contains: 'image' } },
     },
     {
       name: 'product',
-      label: 'Машин',
+      label: 'Авсан машин (заавал биш)',
       type: 'relationship',
       relationTo: 'products',
     },

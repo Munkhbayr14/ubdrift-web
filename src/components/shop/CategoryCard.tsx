@@ -31,7 +31,7 @@ export function CategoryCard({ category, count, eager = false, className }: Cate
           alt=""
           width={category.image.width}
           height={category.image.height}
-          unoptimized
+          sizes="(min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw"
           loading={eager ? 'eager' : 'lazy'}
           className="absolute inset-0 size-full object-cover transition-transform duration-[var(--duration-slow)] group-hover:scale-[1.03]"
         />

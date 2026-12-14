@@ -1,6 +1,7 @@
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
+import { errorMessage, log } from '@/lib/log'
 import { findOrderByNumber } from '@/lib/orders/find'
 import { isOrderNumber } from '@/lib/orders/number'
 import { settleOrderPayment } from '@/lib/orders/settle'
@@ -17,7 +18,7 @@ async function handle(request: Request): Promise<Response> {
   const token = url.searchParams.get('token')
 
   if (!isOrderNumber(orderNumber) || !(await verifyCallbackToken(orderNumber, token))) {
-    console.warn(JSON.stringify({ level: 'warn', scope: 'qpay.callback', msg: 'буруу token' }))
+    log('warn', 'qpay.callback', 'буруу token')
     return new Response('Unauthorized', { status: 401 })
   }
 
@@ -27,19 +28,13 @@ async function handle(request: Request): Promise<Response> {
 
   try {
     const status = await settleOrderPayment(payload, order)
-    console.log(
-      JSON.stringify({ level: 'info', scope: 'qpay.callback', orderNumber, status }),
-    )
+    log('info', 'qpay.callback', 'төлбөр шалгалаа', { orderNumber, status })
   } catch (error) {
     // QPay дахин дуудах боломжтой байхаар 5xx буцаана
-    console.error(
-      JSON.stringify({
-        level: 'error',
-        scope: 'qpay.callback',
-        orderNumber,
-        error: (error as Error).message,
-      }),
-    )
+    log('error', 'qpay.callback', 'төлбөр шалгаж чадсангүй', {
+      orderNumber,
+      error: errorMessage(error),
+    })
     return new Response('Error', { status: 502 })
   }
   return new Response('SUCCESS', { status: 200 })

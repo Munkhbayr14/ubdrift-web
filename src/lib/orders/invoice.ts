@@ -2,9 +2,9 @@ import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
 
-import { DEFAULT_SHOP_NAME } from '../site-settings'
 import { buildCallbackUrl } from '../qpay/callback'
 import { cancelInvoice, createInvoice, type QPayDeeplink } from '../qpay/client'
+import { DEFAULT_SHOP_NAME } from '../shop-name'
 import { findOrderByNumber } from './find'
 import { settleOrderPayment } from './settle'
 
@@ -63,9 +63,7 @@ export async function issueInvoice(
   return stored
 }
 
-export type RenewResult =
-  | { ok: true; status: Order['status'] }
-  | { ok: false; message: string }
+export type RenewResult = { ok: true; status: Order['status'] } | { ok: false; message: string }
 
 /**
  * "Дахин үүсгэх": хугацаа дууссан (эсвэл үүсээгүй) invoice-ийг шинэчилнэ.

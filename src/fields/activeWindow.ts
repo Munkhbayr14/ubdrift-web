@@ -12,14 +12,17 @@ const dateTimeAdmin = {
 export const activeWindowFields: Field[] = [
   {
     name: 'isActive',
-    label: 'Идэвхтэй',
+    label: 'Сайтад харуулах',
     type: 'checkbox',
     defaultValue: true,
-    admin: { position: 'sidebar' },
+    admin: {
+      position: 'sidebar',
+      components: { Cell: '@/components/admin/Cells#ActiveCell' },
+    },
   },
   {
     name: 'startsAt',
-    label: 'Эхлэх огноо',
+    label: 'Хэзээнээс',
     type: 'date',
     admin: {
       ...dateTimeAdmin,
@@ -29,12 +32,12 @@ export const activeWindowFields: Field[] = [
   },
   {
     name: 'endsAt',
-    label: 'Дуусах огноо',
+    label: 'Хэзээ хүртэл',
     type: 'date',
     admin: {
       ...dateTimeAdmin,
       position: 'sidebar',
-      description: 'Хоосон бол хугацаагүй',
+      description: 'Хоосон бол өөрөө дуусахгүй',
     },
     validate: (
       value: Date | string | null | undefined,

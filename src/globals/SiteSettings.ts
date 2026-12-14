@@ -1,6 +1,6 @@
 import type { GlobalConfig } from 'payload'
 
-import { anyone, isAdmin } from '@/access'
+import { anyone, isAdmin, isAdminField } from '@/access'
 import { integerField } from '@/fields/integer'
 import { linkField } from '@/fields/link'
 import { revalidateGlobalHooks } from '@/hooks/revalidateStorefront'
@@ -12,7 +12,11 @@ type DeliverySiblingData = { mode?: 'flat' | 'per_district' }
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Тохиргоо',
-  admin: { group: 'Систем' },
+  admin: {
+    group: 'Систем',
+    description: 'Дэлгүүрийн нэр, холбоо барих мэдээлэл, хүргэлтийн үнэ.',
+    hideAPIURL: true,
+  },
   access: {
     read: anyone,
     update: isAdmin,
@@ -42,8 +46,19 @@ export const SiteSettings: GlobalConfig = {
             },
             { name: 'address', label: 'Хаяг', type: 'textarea' },
             {
+              name: 'orderEmail',
+              label: 'Захиалгын мэдэгдэл авах имэйл',
+              type: 'email',
+              // Тохиргоог нийтэд уншуулдаг ч энэ хаягийг зөвхөн admin харна
+              access: { read: isAdminField },
+              admin: {
+                description:
+                  'Захиалга төлөгдөх бүрт энэ хаяг руу имэйл очно. Хоосон бол бүх admin хэрэглэгч рүү илгээнэ.',
+              },
+            },
+            {
               name: 'socialLinks',
-              label: 'Сошиал холбоосууд',
+              label: 'Facebook, Instagram хуудас',
               labels: { singular: 'Холбоос', plural: 'Холбоосууд' },
               type: 'array',
               fields: [
@@ -52,7 +67,7 @@ export const SiteSettings: GlobalConfig = {
                   fields: [
                     {
                       name: 'platform',
-                      label: 'Платформ',
+                      label: 'Аль нь',
                       type: 'select',
                       required: true,
                       options: [
@@ -64,7 +79,7 @@ export const SiteSettings: GlobalConfig = {
                     },
                     linkField({
                       name: 'url',
-                      label: 'URL',
+                      label: 'Хуудасны холбоос',
                       required: true,
                       description: 'Жишээ: https://facebook.com/ubdrift',
                     }),
@@ -81,8 +96,16 @@ export const SiteSettings: GlobalConfig = {
               name: 'announcementBar',
               label: 'Мэдэгдлийн мөр',
               type: 'group',
+              admin: {
+                description: 'Сайтын хамгийн дээд талын нарийн мөр. Жишээ: Шинэ жилд 20% хямдрал',
+              },
               fields: [
-                { name: 'isActive', label: 'Идэвхтэй', type: 'checkbox', defaultValue: false },
+                {
+                  name: 'isActive',
+                  label: 'Сайтад харуулах',
+                  type: 'checkbox',
+                  defaultValue: false,
+                },
                 { name: 'text', label: 'Текст', type: 'text' },
               ],
             },
@@ -98,18 +121,18 @@ export const SiteSettings: GlobalConfig = {
               fields: [
                 {
                   name: 'mode',
-                  label: 'Улаанбаатар доторх тооцоо',
+                  label: 'Улаанбаатар доторх хүргэлт',
                   type: 'select',
                   required: true,
                   defaultValue: 'flat',
                   options: [
-                    { label: 'Нэг дүн', value: 'flat' },
-                    { label: 'Дүүрэг бүрээр', value: 'per_district' },
+                    { label: 'Бүх дүүрэгт ижил үнэ', value: 'flat' },
+                    { label: 'Дүүрэг бүрд өөр үнэ', value: 'per_district' },
                   ],
                 },
                 integerField({
                   name: 'flatFee',
-                  label: 'УБ хүргэлтийн төлбөр (₮)',
+                  label: 'Улаанбаатарын хүргэлтийн үнэ (₮)',
                   defaultValue: 0,
                   admin: {
                     condition: (_, siblingData) =>
@@ -118,7 +141,7 @@ export const SiteSettings: GlobalConfig = {
                 }),
                 {
                   name: 'districtFees',
-                  label: 'Дүүргийн төлбөр',
+                  label: 'Дүүргийн үнэ',
                   labels: { singular: 'Дүүрэг', plural: 'Дүүргүүд' },
                   type: 'array',
                   admin: {
@@ -137,7 +160,7 @@ export const SiteSettings: GlobalConfig = {
                           required: true,
                           options: [...UB_DISTRICTS],
                         },
-                        integerField({ name: 'fee', label: 'Төлбөр (₮)', required: true }),
+                        integerField({ name: 'fee', label: 'Үнэ (₮)', required: true }),
                       ],
                     },
                   ],
@@ -149,10 +172,9 @@ export const SiteSettings: GlobalConfig = {
                 }),
                 integerField({
                   name: 'freeShippingThreshold',
-                  label: 'Үнэгүй хүргэлтийн босго (₮)',
+                  label: 'Хэдээс дээш бол хүргэлт үнэгүй вэ (₮)',
                   admin: {
-                    description:
-                      'Сагсны дүн үүнээс их буюу тэнцүү бол хүргэлт үнэгүй. Хоосон бол хэрэглэхгүй.',
+                    description: 'Жишээ: 500000. Хоосон бол хүргэлт үргэлж төлбөртэй.',
                   },
                 }),
               ],

@@ -17,10 +17,11 @@ export const Banners: CollectionConfig = {
   admin: {
     group: 'Нүүр хуудас',
     description:
-      'Нүүр хуудасны хамгийн дээд зураг/видео. Олон баннер идэвхтэй бол ээлжлэн харагдана. Зураг 1920×900 орчим, гар утсанд 900×1200 орчим байвал тохиромжтой.',
+      'Нүүр хуудасны хамгийн дээд талын том зураг эсвэл видео. Хэд хэдэн баннер идэвхтэй бол ээлжлэн харагдана.',
     preview: () => '/',
     useAsTitle: 'heading',
-    defaultColumns: ['heading', 'media', 'type', 'isActive', 'order', 'startsAt', 'endsAt'],
+    defaultColumns: ['heading', 'media', 'isActive', 'order'],
+    hideAPIURL: true,
   },
   defaultSort: 'order',
   access: {
@@ -33,7 +34,7 @@ export const Banners: CollectionConfig = {
   fields: [
     {
       name: 'type',
-      label: 'Төрөл',
+      label: 'Зураг уу, видео юу?',
       type: 'select',
       required: true,
       defaultValue: 'image',
@@ -44,10 +45,11 @@ export const Banners: CollectionConfig = {
     },
     {
       name: 'media',
-      label: 'Медиа (desktop)',
+      label: 'Компьютерт харагдах зураг, видео',
       type: 'upload',
       relationTo: 'media',
       required: true,
+      admin: { description: 'Хэвтээ байрлалтай, 1920×900 орчим' },
       filterOptions: ({ siblingData }) => ({
         mimeType: {
           contains: (siblingData as BannerSiblingData)?.type === 'video' ? 'video' : 'image',
@@ -56,10 +58,10 @@ export const Banners: CollectionConfig = {
     },
     {
       name: 'mobileMedia',
-      label: 'Медиа (гар утас)',
+      label: 'Гар утсанд харагдах зураг, видео (заавал биш)',
       type: 'upload',
       relationTo: 'media',
-      admin: { description: 'Хоосон бол desktop медиа ашиглагдана' },
+      admin: { description: 'Босоо байрлалтай, 900×1200 орчим. Хоосон бол дээрхийг ашиглана.' },
       filterOptions: ({ siblingData }) => ({
         mimeType: {
           contains: (siblingData as BannerSiblingData)?.type === 'video' ? 'video' : 'image',
@@ -68,34 +70,33 @@ export const Banners: CollectionConfig = {
     },
     {
       name: 'poster',
-      label: 'Poster зураг',
+      label: 'Видео ачаалагдах хүртэл харагдах зураг',
       type: 'upload',
       relationTo: 'media',
       filterOptions: { mimeType: { contains: 'image' } },
       admin: {
-        description: 'Видео ачаалагдах хүртэл харагдах зураг',
         condition: (_, siblingData) => (siblingData as BannerSiblingData)?.type === 'video',
       },
     },
     {
       name: 'heading',
-      label: 'Гарчиг',
+      label: 'Том гарчиг',
       type: 'text',
       required: true,
     },
     {
       name: 'subheading',
-      label: 'Дэд гарчиг',
+      label: 'Гарчгийн доорх текст',
       type: 'textarea',
     },
     {
       type: 'row',
       fields: [
-        { name: 'ctaLabel', label: 'Товчны текст', type: 'text' },
+        { name: 'ctaLabel', label: 'Товч дээрх бичиг', type: 'text' },
         linkField({
           name: 'ctaLink',
-          label: 'Товчны холбоос',
-          description: 'Жишээ: /cars/toyota-ae86 эсвэл https://...',
+          label: 'Товч дарахад очих хуудас',
+          description: 'Жишээ: /cars (бүх машин) эсвэл /cars/toyota-ae86',
         }),
       ],
     },

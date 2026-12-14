@@ -35,6 +35,7 @@ import { OrderSummary } from './OrderSummary'
 type FormState = {
   name: string
   phone: string
+  email: string
   deliveryMethod: DeliveryMethod | ''
   district: string
   address: string
@@ -44,6 +45,7 @@ type FormState = {
 const EMPTY_FORM: FormState = {
   name: '',
   phone: '',
+  email: '',
   deliveryMethod: 'ub_delivery',
   district: '',
   address: '',
@@ -186,6 +188,21 @@ export function CheckoutView({ delivery: deliverySettings, pickupAddress }: Chec
               value={form.phone}
               onChange={(event) => update('phone', event.target.value)}
               error={errors.phone}
+            />
+            <Input
+              label="Имэйл"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              maxLength={CHECKOUT_LIMITS.email}
+              className="sm:col-span-2"
+              placeholder="bat@gmail.com"
+              hint="Төлбөр төлөгдмөгц баталгаажуулалт энэ хаяг руу очно."
+              value={form.email}
+              onChange={(event) => update('email', event.target.value)}
+              error={errors.email}
             />
           </div>
         </section>

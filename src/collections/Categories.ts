@@ -12,7 +12,9 @@ export const Categories: CollectionConfig = {
   admin: {
     group: 'Дэлгүүр',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'slug', 'order'],
+    description: 'Сайтын "Ангилал" хуудас болон машин хайх шүүлтүүрт харагдана.',
+    defaultColumns: ['name', 'image', 'order'],
+    hideAPIURL: true,
   },
   defaultSort: 'order',
   access: {
@@ -39,7 +41,6 @@ export const Categories: CollectionConfig = {
       type: 'text',
       required: true,
     },
-    slugField('name'),
     {
       name: 'description',
       label: 'Тайлбар',
@@ -52,6 +53,7 @@ export const Categories: CollectionConfig = {
       relationTo: 'media',
       filterOptions: { mimeType: { contains: 'image' } },
     },
+    slugField('name'),
     integerField({
       name: 'order',
       label: 'Дараалал',

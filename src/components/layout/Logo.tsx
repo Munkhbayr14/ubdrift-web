@@ -21,7 +21,7 @@ export function Logo({ shopName, logo }: LogoProps) {
           alt={shopName}
           width={image?.width ?? 160}
           height={image?.height ?? 40}
-          unoptimized
+          sizes="10rem"
           priority
           className="h-8 w-auto"
         />

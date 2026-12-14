@@ -14,6 +14,10 @@
 		// see https://developers.cloudflare.com/workers/configuration/compatibility-flags/#global-fetch-strictly-public
 		"global_fetch_strictly_public",
 	],
+	"vars": {
+		// Сайтын үндсэн хаяг: canonical, sitemap, OG зураг, имэйлийн холбоос. Домэйн авсны дараа солино.
+		"SITE_URL": "https://ubdrift-web.driftub.workers.dev",
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS",
@@ -33,6 +37,10 @@
 			"database_name": "ubdrift-web",
 		},
 	],
+	// Зураг жижигсгэх (Cloudflare Images, үнэгүй багц): src/app/img/[width]/[filename]/route.ts
+	"images": {
+		"binding": "IMAGES",
+	},
 	"services": [
 		// The service should match the "name" of your worker
 		// {

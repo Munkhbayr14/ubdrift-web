@@ -89,9 +89,14 @@ export default async function SuccessPage({ params }: SuccessPageProps) {
             </>
           ) : null}
         </p>
-        <Link href="/cars" className={buttonClasses({ variant: 'secondary', className: 'mt-6' })}>
-          Бусад машиныг үзэх
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href={`/order/${order.orderNumber}`} className={buttonClasses()}>
+            Захиалгын төлөв харах
+          </Link>
+          <Link href="/cars" className={buttonClasses({ variant: 'secondary' })}>
+            Бусад машиныг үзэх
+          </Link>
+        </div>
       </div>
     </Container>
   )

@@ -22,6 +22,7 @@ import {
 } from '@/lib/catalog'
 import { formatMoney } from '@/lib/format'
 import { asMedia } from '@/lib/media'
+import { DEFAULT_OG_IMAGE } from '@/lib/og-image'
 import { resolveProductPrice } from '@/lib/pricing'
 import { getSiteSettings } from '@/lib/site-settings'
 import { getSiteOrigin } from '@/lib/site-url'
@@ -85,7 +86,7 @@ export async function generateMetadata({ params }: CarPageProps): Promise<Metada
               alt: image.alt,
             },
           ]
-        : undefined,
+        : [DEFAULT_OG_IMAGE],
     },
   }
 }
