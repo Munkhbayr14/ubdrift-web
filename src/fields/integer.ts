@@ -27,3 +27,17 @@ export function integerField({ min = 0, check, ...field }: IntegerFieldOptions):
     },
   } as NumberField
 }
+
+/** Admin-аас бичдэг мөнгөн дүн (₮): бичих явцад өөрөө таслалтай болно, "1,250,000". */
+export function moneyField(field: IntegerFieldOptions): NumberField {
+  return integerField({
+    ...field,
+    admin: {
+      ...field.admin,
+      components: {
+        ...field.admin?.components,
+        Field: '@/components/admin/MoneyField#MoneyField',
+      },
+    },
+  })
+}

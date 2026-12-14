@@ -230,7 +230,7 @@ export interface Product {
   isNew?: boolean | null;
   title: string;
   /**
-   * Хямдралгүй үнэ, таслал зайгүй. Жишээ: 1250000
+   * Хямдралгүй үнэ. Таслал өөрөө тавигдана.
    */
   price: number;
   /**
@@ -356,7 +356,7 @@ export interface Discount {
   name: string;
   type: 'percent' | 'fixed';
   /**
-   * 20% бол 20 гэж, 50,000₮ бол 50000 гэж бичнэ
+   * 20% бол 20 гэж, 50,000₮ бол 50,000 гэж бичнэ
    */
   value: number;
   appliesTo: 'all' | 'categories' | 'products';
@@ -836,6 +836,9 @@ export interface HomePage {
  */
 export interface SiteSetting {
   id: number;
+  /**
+   * Хоосон бол "UB Drift" гэж бөглөгдөнө.
+   */
   shopName: string;
   /**
    * Сайтын дээд, доод хэсэгт гарна. Арын дэвсгэргүй (transparent) PNG эсвэл SVG тохиромжтой. Хоосон бол дэлгүүрийн нэр гарна.
@@ -888,7 +891,7 @@ export interface SiteSetting {
       | null;
     countrysideFee?: number | null;
     /**
-     * Жишээ: 500000. Хоосон бол хүргэлт үргэлж төлбөртэй.
+     * Жишээ: 500,000. Хоосон бол хүргэлт үргэлж төлбөртэй.
      */
     freeShippingThreshold?: number | null;
   };

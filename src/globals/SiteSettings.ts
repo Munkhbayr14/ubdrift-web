@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { anyone, isAdmin, isAdminField } from '@/access'
-import { integerField } from '@/fields/integer'
+import { moneyField } from '@/fields/integer'
 import { linkField } from '@/fields/link'
 import { revalidateGlobalHooks } from '@/hooks/revalidateStorefront'
 import { UB_DISTRICTS } from '@/lib/districts'
@@ -150,7 +150,7 @@ export const SiteSettings: GlobalConfig = {
                     { label: 'Дүүрэг бүрд өөр үнэ', value: 'per_district' },
                   ],
                 },
-                integerField({
+                moneyField({
                   name: 'flatFee',
                   label: 'Улаанбаатарын хүргэлтийн үнэ (₮)',
                   defaultValue: 0,
@@ -180,21 +180,21 @@ export const SiteSettings: GlobalConfig = {
                           required: true,
                           options: [...UB_DISTRICTS],
                         },
-                        integerField({ name: 'fee', label: 'Үнэ (₮)', required: true }),
+                        moneyField({ name: 'fee', label: 'Үнэ (₮)', required: true }),
                       ],
                     },
                   ],
                 },
-                integerField({
+                moneyField({
                   name: 'countrysideFee',
                   label: 'Орон нутгийн хүргэлт (₮)',
                   defaultValue: 0,
                 }),
-                integerField({
+                moneyField({
                   name: 'freeShippingThreshold',
                   label: 'Хэдээс дээш бол хүргэлт үнэгүй вэ (₮)',
                   admin: {
-                    description: 'Жишээ: 500000. Хоосон бол хүргэлт үргэлж төлбөртэй.',
+                    description: 'Жишээ: 500,000. Хоосон бол хүргэлт үргэлж төлбөртэй.',
                   },
                 }),
               ],

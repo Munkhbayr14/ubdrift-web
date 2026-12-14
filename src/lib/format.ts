@@ -2,9 +2,14 @@ import { isValidPhone } from './phone'
 
 const moneyFormatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
 
+/** 1250000 → "1,250,000" */
+export function formatAmount(amount: number): string {
+  return moneyFormatter.format(amount)
+}
+
 /** MNT бүхэл дүнг харуулна: 1250000 → "1,250,000₮" */
 export function formatMoney(amount: number): string {
-  return `${moneyFormatter.format(amount)}₮`
+  return `${formatAmount(amount)}₮`
 }
 
 /** 8 оронтой утсыг уншихад амар болгоно: "99112233" → "9911 2233" */

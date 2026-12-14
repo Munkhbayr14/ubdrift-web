@@ -8,6 +8,7 @@ import { OrderFilters as OrderFilters_937ac8c1bb68bf947a4bf108de23b3d1 } from '@
 import { PrintSlipLink as PrintSlipLink_7bd49a46a7d36d4e12716b64fbeb60b9 } from '@/components/admin/PrintSlipLink'
 import { ProductStatusCell as ProductStatusCell_68a4d230a10102795b681afa70a55650 } from '@/components/admin/Cells'
 import { ProductCell as ProductCell_68a4d230a10102795b681afa70a55650 } from '@/components/admin/Cells'
+import { MoneyField as MoneyField_3bdbbe5aa84416b7901d094b16c3d114 } from '@/components/admin/MoneyField'
 import { StockCell as StockCell_68a4d230a10102795b681afa70a55650 } from '@/components/admin/Cells'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -57,6 +58,7 @@ export const importMap = {
   "@/components/admin/PrintSlipLink#PrintSlipLink": PrintSlipLink_7bd49a46a7d36d4e12716b64fbeb60b9,
   "@/components/admin/Cells#ProductStatusCell": ProductStatusCell_68a4d230a10102795b681afa70a55650,
   "@/components/admin/Cells#ProductCell": ProductCell_68a4d230a10102795b681afa70a55650,
+  "@/components/admin/MoneyField#MoneyField": MoneyField_3bdbbe5aa84416b7901d094b16c3d114,
   "@/components/admin/Cells#StockCell": StockCell_68a4d230a10102795b681afa70a55650,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,

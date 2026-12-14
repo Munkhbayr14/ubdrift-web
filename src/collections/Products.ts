@@ -1,7 +1,7 @@
 import type { Access, CollectionConfig } from 'payload'
 
 import { isAdmin } from '@/access'
-import { integerField } from '@/fields/integer'
+import { integerField, moneyField } from '@/fields/integer'
 import { slugField } from '@/fields/slug'
 import { uniqueText } from '@/fields/unique'
 import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
@@ -98,12 +98,12 @@ export const Products: CollectionConfig = {
         {
           type: 'row',
           fields: [
-            integerField({
+            moneyField({
               name: 'price',
               label: 'Үнэ (₮)',
               required: true,
               admin: {
-                description: 'Хямдралгүй үнэ, таслал зайгүй. Жишээ: 1250000',
+                description: 'Хямдралгүй үнэ. Таслал өөрөө тавигдана.',
                 components: { Cell: '@/components/admin/MoneyCell#MoneyCell' },
               },
             }),

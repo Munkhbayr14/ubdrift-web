@@ -2,7 +2,7 @@ import type { Access, CollectionConfig } from 'payload'
 
 import { isAdmin } from '@/access'
 import { activeNowWhere, activeWindowFields } from '@/fields/activeWindow'
-import { integerField } from '@/fields/integer'
+import { moneyField } from '@/fields/integer'
 import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
 
 /** Нийтэд зөвхөн одоо идэвхтэй хямдрал. */
@@ -60,13 +60,13 @@ export const Discounts: CollectionConfig = {
             { label: 'Төгрөгөөр (₮)', value: 'fixed' },
           ],
         },
-        integerField({
+        moneyField({
           name: 'value',
           label: 'Хэдээр',
           required: true,
           min: 1,
           admin: {
-            description: '20% бол 20 гэж, 50,000₮ бол 50000 гэж бичнэ',
+            description: '20% бол 20 гэж, 50,000₮ бол 50,000 гэж бичнэ',
             components: { Cell: '@/components/admin/Cells#DiscountValueCell' },
           },
           check: (value, siblingData) =>
