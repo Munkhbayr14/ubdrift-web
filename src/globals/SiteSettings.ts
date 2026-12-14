@@ -6,6 +6,7 @@ import { linkField } from '@/fields/link'
 import { revalidateGlobalHooks } from '@/hooks/revalidateStorefront'
 import { UB_DISTRICTS } from '@/lib/districts'
 import { isValidPhone } from '@/lib/phone'
+import { DEFAULT_SHOP_NAME } from '@/lib/shop-name'
 
 type DeliverySiblingData = { mode?: 'flat' | 'per_district' }
 
@@ -29,7 +30,22 @@ export const SiteSettings: GlobalConfig = {
         {
           label: 'Ерөнхий',
           fields: [
-            { name: 'shopName', label: 'Дэлгүүрийн нэр', type: 'text', required: true },
+            {
+              name: 'shopName',
+              label: 'Дэлгүүрийн нэр',
+              type: 'text',
+              required: true,
+              hooks: {
+                // Хоосон нэр бусад тохиргоог (мэдэгдлийн мөр, хүргэлт) хадгалахад саад болохгүй
+                beforeValidate: [
+                  ({ value }) => (typeof value === 'string' && value.trim()) || DEFAULT_SHOP_NAME,
+                ],
+              },
+              admin: {
+                className: 'auto-filled',
+                description: `Хоосон бол "${DEFAULT_SHOP_NAME}" гэж бөглөгдөнө.`,
+              },
+            },
             {
               name: 'logo',
               label: 'Лого',
