@@ -21,7 +21,7 @@ export const Testimonials: CollectionConfig = {
     description: 'Хэрэглэгчид барааны хуудаснаас бичнэ. "Сайтад гаргах" дартал сайтад харагдахгүй.',
     preview: () => '/#testimonials',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'status', 'actions', 'rating', 'text', 'product', 'createdAt'],
+    defaultColumns: ['name', 'status', 'rating', 'text', 'product', 'createdAt', 'actions'],
     hideAPIURL: true,
   },
   defaultSort: '-createdAt',

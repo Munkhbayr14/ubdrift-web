@@ -1,6 +1,6 @@
 'use client'
 
-import { Button, toast } from '@payloadcms/ui'
+import { toast } from '@payloadcms/ui'
 import { useRouter } from 'next/navigation'
 import type { DefaultCellComponentProps } from 'payload'
 import { useEffect, useRef, useState, useTransition } from 'react'
@@ -67,25 +67,27 @@ export function ReviewRowActions({ rowData }: DefaultCellComponentProps) {
 
   if (isConfirming) {
     return (
-      <div ref={groupRef} className={styles.row} role="group" aria-label={label}>
+      <div ref={groupRef} className={styles.confirm} role="group" aria-label={label}>
         <span className={styles.question}>Бүрмөсөн устгах уу?</span>
-        <button
-          type="button"
-          className={`${styles.link} ${styles.danger}`}
-          disabled={disabled}
-          onClick={() => void send({ method: 'DELETE' }, 'Сэтгэгдлийг устгалаа')}
-        >
-          Тийм, устгах
-        </button>
-        <button
-          type="button"
-          className={styles.link}
-          disabled={disabled}
-          data-autofocus
-          onClick={() => setIsConfirming(false)}
-        >
-          Үгүй
-        </button>
+        <div className={styles.row}>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.danger}`}
+            disabled={disabled}
+            onClick={() => void send({ method: 'DELETE' }, 'Сэтгэгдлийг устгалаа')}
+          >
+            Тийм, устгах
+          </button>
+          <button
+            type="button"
+            className={`${styles.button} ${styles.neutral}`}
+            disabled={disabled}
+            data-autofocus
+            onClick={() => setIsConfirming(false)}
+          >
+            Үгүй
+          </button>
+        </div>
       </div>
     )
   }
@@ -93,28 +95,27 @@ export function ReviewRowActions({ rowData }: DefaultCellComponentProps) {
   return (
     <div ref={groupRef} className={styles.row} role="group" aria-label={label}>
       {status === 'published' ? (
-        <Button
-          size="small"
-          buttonStyle="secondary"
-          margin={false}
+        <button
+          type="button"
+          className={`${styles.button} ${styles.neutral}`}
           disabled={disabled}
           onClick={() => changeStatus('hidden')}
         >
           Нуух
-        </Button>
+        </button>
       ) : (
-        <Button
-          size="small"
-          margin={false}
+        <button
+          type="button"
+          className={`${styles.button} ${styles.publish}`}
           disabled={disabled}
           onClick={() => changeStatus('published')}
         >
           Сайтад гаргах
-        </Button>
+        </button>
       )}
       <button
         type="button"
-        className={`${styles.link} ${styles.danger}`}
+        className={`${styles.button} ${styles.danger}`}
         disabled={disabled}
         data-autofocus
         onClick={() => setIsConfirming(true)}
