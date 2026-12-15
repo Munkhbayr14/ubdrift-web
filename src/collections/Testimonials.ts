@@ -18,11 +18,10 @@ export const Testimonials: CollectionConfig = {
   labels: { singular: 'Сэтгэгдэл', plural: 'Сэтгэгдлүүд' },
   admin: {
     group: 'Нүүр хуудас',
-    description:
-      'Хэрэглэгчид барааны хуудаснаас бичнэ. Сэтгэгдлийг нээгээд "Сайтад гаргах" дартал сайтад харагдахгүй.',
+    description: 'Хэрэглэгчид барааны хуудаснаас бичнэ. "Сайтад гаргах" дартал сайтад харагдахгүй.',
     preview: () => '/#testimonials',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'status', 'rating', 'text', 'product', 'createdAt'],
+    defaultColumns: ['name', 'status', 'actions', 'rating', 'text', 'product', 'createdAt'],
     hideAPIURL: true,
   },
   defaultSort: '-createdAt',
@@ -53,11 +52,16 @@ export const Testimonials: CollectionConfig = {
   fields: [
     {
       name: 'actions',
+      label: 'Үйлдэл',
       type: 'ui',
       admin: {
         position: 'sidebar',
-        disableListColumn: true,
-        components: { Field: '@/components/admin/ReviewActionsField#ReviewActionsField' },
+        components: {
+          // Нээсэн сэтгэгдлийн хажуугийн товчнууд
+          Field: '@/components/admin/ReviewActionsField#ReviewActionsField',
+          // Жагсаалтын мөр бүрийн товчнууд
+          Cell: '@/components/admin/ReviewRowActions#ReviewRowActions',
+        },
       },
     },
     {

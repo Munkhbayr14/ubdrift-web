@@ -37,6 +37,7 @@ import { DiscountValueCell as DiscountValueCell_68a4d230a10102795b681afa70a55650
 import { ActiveCell as ActiveCell_68a4d230a10102795b681afa70a55650 } from '@/components/admin/Cells'
 import { ReviewActionsField as ReviewActionsField_241ff59485b9272f8129056bcd3bd891 } from '@/components/admin/ReviewActionsField'
 import { ReviewStatusCell as ReviewStatusCell_68a4d230a10102795b681afa70a55650 } from '@/components/admin/Cells'
+import { ReviewRowActions as ReviewRowActions_26d805b30268342b531ff0a101a8512f } from '@/components/admin/ReviewRowActions'
 import { PreviewDeviceField as PreviewDeviceField_7302613e7c4337f34353db55a8142f68 } from '@/components/admin/PreviewDeviceField'
 import { HomeSectionRowLabel as HomeSectionRowLabel_d2902f087a00d953c439615d343cc694 } from '@/components/admin/HomeSectionRowLabel'
 import { AdminNav as AdminNav_2623bc737c612ce9420322f2210a7f19 } from '@/components/admin/AdminNav'
@@ -89,6 +90,7 @@ export const importMap = {
   "@/components/admin/Cells#ActiveCell": ActiveCell_68a4d230a10102795b681afa70a55650,
   "@/components/admin/ReviewActionsField#ReviewActionsField": ReviewActionsField_241ff59485b9272f8129056bcd3bd891,
   "@/components/admin/Cells#ReviewStatusCell": ReviewStatusCell_68a4d230a10102795b681afa70a55650,
+  "@/components/admin/ReviewRowActions#ReviewRowActions": ReviewRowActions_26d805b30268342b531ff0a101a8512f,
   "@/components/admin/PreviewDeviceField#PreviewDeviceField": PreviewDeviceField_7302613e7c4337f34353db55a8142f68,
   "@/components/admin/HomeSectionRowLabel#HomeSectionRowLabel": HomeSectionRowLabel_d2902f087a00d953c439615d343cc694,
   "@/components/admin/AdminNav#AdminNav": AdminNav_2623bc737c612ce9420322f2210a7f19,
