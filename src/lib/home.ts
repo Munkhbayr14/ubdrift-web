@@ -69,8 +69,8 @@ const loadHomeContent = unstable_cache(
       }),
       payload.find({
         collection: 'testimonials',
-        where: { showOnHome: { equals: true } },
-        sort: 'order',
+        where: { showOnHome: { equals: true }, status: { equals: 'published' } },
+        sort: ['order', '-createdAt'],
         depth: 1,
         limit: 12,
       }),

@@ -164,16 +164,16 @@ export const getProductBySlug = cache(async (slug: string) => {
   return match ? loadProduct(match.id) : null
 })
 
-/** Тухайн машинд холбогдсон сэтгэгдлүүд (admin-д бүртгэсэн бүгд, showOnHome-оос үл хамаарна) */
+/** Тухайн барааны сэтгэгдлүүд (admin-ий сайтад гаргасан бүгд, showOnHome-оос үл хамаарна) */
 export const getProductTestimonials = unstable_cache(
   async (productId: number) => {
     const payload = await getPayload({ config })
     const { docs } = await payload.find({
       collection: 'testimonials',
-      where: { product: { equals: productId } },
+      where: { product: { equals: productId }, status: { equals: 'published' } },
       depth: 1,
-      limit: 12,
-      sort: 'order',
+      limit: 50,
+      sort: ['order', '-createdAt'],
     })
     return docs.map(toStoreTestimonial)
   },

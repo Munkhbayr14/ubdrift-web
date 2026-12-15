@@ -194,6 +194,7 @@ async function seed(payload: Payload): Promise<void> {
         text: testimonial.text,
         rating: testimonial.rating,
         product: testimonial.productSku ? productIds[testimonial.productSku] : undefined,
+        status: 'published',
         showOnHome: true,
         order: index + 1,
       },

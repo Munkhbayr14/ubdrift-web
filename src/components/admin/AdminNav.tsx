@@ -7,10 +7,17 @@ import { AdminNavLinks } from './AdminNavLinks'
 /** Admin-ы зүүн цэс. Компьютер дээр үргэлж харагдана, утсанд товчоор нээгдэнэ. */
 export async function AdminNav({ payload, user }: ServerProps) {
   if (!user) return null
-  const [settings, { totalDocs: toPrepare }] = await Promise.all([
+  const [settings, { totalDocs: toPrepare }, { totalDocs: newReviews }] = await Promise.all([
     payload.findGlobal({ slug: 'site-settings', depth: 0, select: { shopName: true } }),
     payload.count({ collection: 'orders', where: { status: { equals: 'paid' } } }),
+    payload.count({ collection: 'testimonials', where: { status: { equals: 'new' } } }),
   ])
 
-  return <AdminNavLinks shopName={settings.shopName || DEFAULT_SHOP_NAME} toPrepare={toPrepare} />
+  return (
+    <AdminNavLinks
+      shopName={settings.shopName || DEFAULT_SHOP_NAME}
+      toPrepare={toPrepare}
+      newReviews={newReviews}
+    />
+  )
 }

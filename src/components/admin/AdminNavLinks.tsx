@@ -27,6 +27,7 @@ import styles from './AdminNav.module.css'
 type NavItem = { label: string; href: string; icon: ComponentType<SVGProps<SVGSVGElement>> }
 
 const ORDERS_HREF = '/admin/collections/orders'
+const REVIEWS_HREF = '/admin/collections/testimonials'
 
 const GROUPS: { title: string | null; items: NavItem[] }[] = [
   {
@@ -44,7 +45,7 @@ const GROUPS: { title: string | null; items: NavItem[] }[] = [
     items: [
       { label: 'Нүүр хуудас угсрах', href: '/admin/globals/home-page', icon: SectionsIcon },
       { label: 'Баннер', href: '/admin/collections/banners', icon: BannerIcon },
-      { label: 'Сэтгэгдэл', href: '/admin/collections/testimonials', icon: ReviewIcon },
+      { label: 'Сэтгэгдэл', href: REVIEWS_HREF, icon: ReviewIcon },
     ],
   },
   {
@@ -61,9 +62,9 @@ function isCurrent(pathname: string, href: string): boolean {
   return href === '/admin' ? pathname === href : pathname.startsWith(href)
 }
 
-type AdminNavLinksProps = { shopName: string; toPrepare: number }
+type AdminNavLinksProps = { shopName: string; toPrepare: number; newReviews: number }
 
-export function AdminNavLinks({ shopName, toPrepare }: AdminNavLinksProps) {
+export function AdminNavLinks({ shopName, toPrepare, newReviews }: AdminNavLinksProps) {
   const pathname = usePathname()
   const { navOpen, navRef, setNavOpen } = useNav()
 
@@ -107,6 +108,11 @@ export function AdminNavLinks({ shopName, toPrepare }: AdminNavLinksProps) {
                         {href === ORDERS_HREF && toPrepare > 0 ? (
                           <span className={styles.count} title={`Бэлтгэх захиалга: ${toPrepare}`}>
                             {toPrepare}
+                          </span>
+                        ) : null}
+                        {href === REVIEWS_HREF && newReviews > 0 ? (
+                          <span className={styles.count} title={`Шинэ сэтгэгдэл: ${newReviews}`}>
+                            {newReviews}
                           </span>
                         ) : null}
                       </Link>

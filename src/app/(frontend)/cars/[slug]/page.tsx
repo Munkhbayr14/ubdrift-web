@@ -7,6 +7,7 @@ import { DeliveryInfo } from '@/components/shop/DeliveryInfo'
 import { Gallery, type GallerySlide } from '@/components/shop/Gallery'
 import { ProductGrid } from '@/components/shop/ProductGrid'
 import { PurchasePanel } from '@/components/shop/PurchasePanel'
+import { ReviewForm } from '@/components/shop/ReviewForm'
 import { StockStatus } from '@/components/shop/StockStatus'
 import { TestimonialCard } from '@/components/shop/TestimonialCard'
 import { Badge } from '@/components/ui/Badge'
@@ -294,18 +295,25 @@ export default async function CarPage({ params }: CarPageProps) {
           </div>
         </div>
 
-        {testimonials.length > 0 ? (
-          <section aria-labelledby="reviews-heading" className="mt-section">
-            <SectionHeading id="reviews-heading" title="Худалдан авагчдын сэтгэгдэл" />
-            <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {testimonials.map((testimonial) => (
-                <li key={testimonial.id} className="flex">
-                  <TestimonialCard testimonial={testimonial} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+        <section aria-labelledby="reviews-heading" className="mt-section">
+          <SectionHeading id="reviews-heading" title="Сэтгэгдэл" />
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-12">
+            {testimonials.length > 0 ? (
+              <ul className="grid gap-4 sm:grid-cols-2">
+                {testimonials.map((testimonial) => (
+                  <li key={testimonial.id} className="flex">
+                    <TestimonialCard testimonial={testimonial} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-fg-muted">
+                Одоогоор сэтгэгдэл алга. Та анхны сэтгэгдлийг бичээрэй.
+              </p>
+            )}
+            <ReviewForm productId={product.id} />
+          </div>
+        </section>
 
         {related.length > 0 ? (
           <section aria-labelledby="related-heading" className="mt-section">

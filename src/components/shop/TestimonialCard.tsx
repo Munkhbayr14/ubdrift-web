@@ -31,7 +31,9 @@ export function TestimonialCard({ testimonial, showProduct, className }: Testimo
           <StarIcon key={i} className={cn('size-5 sm:size-4', i >= rating && 'text-line')} />
         ))}
       </p>
-      <blockquote className="flex-1 text-pretty max-sm:text-lg">{text}</blockquote>
+      <blockquote className="flex-1 wrap-anywhere text-pretty whitespace-pre-line max-sm:text-lg">
+        {text}
+      </blockquote>
       <figcaption className="flex items-center gap-3 max-sm:justify-center max-sm:border-t max-sm:border-line max-sm:pt-4">
         {avatar ? (
           <Image

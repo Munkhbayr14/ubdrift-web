@@ -420,20 +420,21 @@ export interface Banner {
   createdAt: string;
 }
 /**
- * Худалдан авагчийн сэтгэгдэл. "Нүүр хуудсанд харуулах"-ыг чагталбал нүүрт, машин сонговол тэр машины хуудсанд харагдана.
+ * Хэрэглэгчид барааны хуудаснаас бичнэ. Сэтгэгдлийг нээгээд "Сайтад гаргах" дартал сайтад харагдахгүй.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials".
  */
 export interface Testimonial {
   id: number;
+  status: 'new' | 'published' | 'hidden';
   name: string;
-  text: string;
   rating: number;
-  avatar?: (number | null) | Media;
+  text: string;
   product?: (number | null) | Product;
+  avatar?: (number | null) | Media;
   /**
-   * Чагтлаагүй бол нүүр хуудсанд гарахгүй
+   * Чагтгүй бол зөвхөн барааны хуудсанд гарна
    */
   showOnHome?: boolean | null;
   /**
@@ -705,11 +706,12 @@ export interface BannersSelect<T extends boolean = true> {
  * via the `definition` "testimonials_select".
  */
 export interface TestimonialsSelect<T extends boolean = true> {
+  status?: T;
   name?: T;
-  text?: T;
   rating?: T;
-  avatar?: T;
+  text?: T;
   product?: T;
+  avatar?: T;
   showOnHome?: T;
   order?: T;
   updatedAt?: T;

@@ -5,6 +5,7 @@ import { isActiveNow } from '@/fields/activeWindow'
 import { formatMoney, formatPhone } from '@/lib/format'
 import { resizedImageUrl } from '@/lib/image-loader'
 import { LOW_STOCK_LIMIT } from '@/lib/orders/stats'
+import { REVIEW_STATUSES, type ReviewStatus } from '@/lib/reviews/status'
 import type { Banner, Discount, Order, Product } from '@/payload-types'
 
 import styles from './Cells.module.css'
@@ -57,6 +58,20 @@ export function ProductStatusCell({ cellData }: DefaultServerCellComponentProps)
     <span className={`${styles.badge} ${styles.good}`}>Сайтад байгаа</span>
   ) : (
     <span className={`${styles.badge} ${styles.off}`}>Нуусан</span>
+  )
+}
+
+const REVIEW_STATUS_CLASSES: Record<ReviewStatus, string> = {
+  new: styles.warn,
+  published: styles.good,
+  hidden: styles.off,
+}
+
+export function ReviewStatusCell({ cellData }: DefaultServerCellComponentProps) {
+  const status = REVIEW_STATUSES.find((option) => option.value === cellData)
+  if (!status) return null
+  return (
+    <span className={`${styles.badge} ${REVIEW_STATUS_CLASSES[status.value]}`}>{status.label}</span>
   )
 }
 

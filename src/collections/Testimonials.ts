@@ -1,11 +1,17 @@
-import type { Access, CollectionConfig } from 'payload'
+import type { Access, CollectionConfig, FieldAccess } from 'payload'
 
-import { isAdmin } from '@/access'
+import { isAdmin, nobody, nobodyField } from '@/access'
 import { integerField } from '@/fields/integer'
-import { revalidateCollectionHooks } from '@/hooks/revalidateStorefront'
+import { revalidateStorefront } from '@/lib/revalidate'
+import { REVIEW_STATUSES } from '@/lib/reviews/status'
+import type { Testimonial } from '@/payload-types'
 
-/** Нийтэд зөвхөн нүүр хуудсанд харуулахаар сонгосон сэтгэгдэл. */
-const readShownOrAdmin: Access = ({ req }) => (req.user ? true : { showOnHome: { equals: true } })
+/** Нийтэд зөвхөн admin-ий сайтад гаргасан сэтгэгдэл. */
+const readPublishedOrAdmin: Access = ({ req }) =>
+  req.user ? true : { status: { equals: 'published' } }
+
+/** Хэрэглэгчийн бичсэн үг, өгсөн одыг admin засахгүй: гаргах, нуух, устгах л боломжтой. */
+const writtenByCustomer: { update: FieldAccess } = { update: nobodyField }
 
 export const Testimonials: CollectionConfig = {
   slug: 'testimonials',
@@ -13,32 +19,67 @@ export const Testimonials: CollectionConfig = {
   admin: {
     group: 'Нүүр хуудас',
     description:
-      'Худалдан авагчийн сэтгэгдэл. "Нүүр хуудсанд харуулах"-ыг чагталбал нүүрт, машин сонговол тэр машины хуудсанд харагдана.',
+      'Хэрэглэгчид барааны хуудаснаас бичнэ. Сэтгэгдлийг нээгээд "Сайтад гаргах" дартал сайтад харагдахгүй.',
     preview: () => '/#testimonials',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'rating', 'product', 'showOnHome', 'order'],
+    defaultColumns: ['name', 'status', 'rating', 'text', 'product', 'createdAt'],
     hideAPIURL: true,
   },
-  defaultSort: 'order',
+  defaultSort: '-createdAt',
   access: {
-    read: readShownOrAdmin,
-    create: isAdmin,
+    // Зөвхөн барааны хуудасны форм (cars/[slug]/actions.ts) local API-аар үүсгэнэ.
+    create: nobody,
+    read: readPublishedOrAdmin,
     update: isAdmin,
     delete: isAdmin,
   },
-  hooks: revalidateCollectionHooks,
+  hooks: {
+    // Сайтад харагдах юм өөрчлөгдсөн үед л кэш шинэчилнэ: шинэ сэтгэгдэл ирэх бүрт биш
+    afterChange: [
+      ({ doc, previousDoc }: { doc: Testimonial; previousDoc?: Partial<Testimonial> }) => {
+        if (doc.status === 'published' || previousDoc?.status === 'published') {
+          revalidateStorefront()
+        }
+        return doc
+      },
+    ],
+    afterDelete: [
+      ({ doc }: { doc: Testimonial }) => {
+        if (doc.status === 'published') revalidateStorefront()
+        return doc
+      },
+    ],
+  },
   fields: [
     {
-      name: 'name',
-      label: 'Худалдан авагчийн нэр',
-      type: 'text',
-      required: true,
+      name: 'actions',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        disableListColumn: true,
+        components: { Field: '@/components/admin/ReviewActionsField#ReviewActionsField' },
+      },
     },
     {
-      name: 'text',
-      label: 'Сэтгэгдэл',
-      type: 'textarea',
+      name: 'status',
+      label: 'Төлөв',
+      type: 'select',
       required: true,
+      defaultValue: 'new',
+      index: true,
+      options: [...REVIEW_STATUSES],
+      admin: {
+        // Төлвийг ReviewActionsField-ийн товчоор солино
+        hidden: true,
+        components: { Cell: '@/components/admin/Cells#ReviewStatusCell' },
+      },
+    },
+    {
+      name: 'name',
+      label: 'Нэр',
+      type: 'text',
+      required: true,
+      access: writtenByCustomer,
     },
     integerField({
       name: 'rating',
@@ -47,29 +88,40 @@ export const Testimonials: CollectionConfig = {
       min: 1,
       max: 5,
       defaultValue: 5,
+      access: writtenByCustomer,
     }),
     {
-      name: 'avatar',
-      label: 'Хүний зураг (заавал биш)',
-      type: 'upload',
-      relationTo: 'media',
-      filterOptions: { mimeType: { contains: 'image' } },
+      name: 'text',
+      label: 'Сэтгэгдэл',
+      type: 'textarea',
+      required: true,
+      access: writtenByCustomer,
     },
     {
       name: 'product',
-      label: 'Авсан машин (заавал биш)',
+      label: 'Аль бараанд',
       type: 'relationship',
       relationTo: 'products',
+      access: writtenByCustomer,
+    },
+    {
+      name: 'avatar',
+      label: 'Хүний зураг',
+      type: 'upload',
+      relationTo: 'media',
+      filterOptions: { mimeType: { contains: 'image' } },
+      // Өмнө нь admin-ий нэмсэн сэтгэгдэлд л зураг бий
+      admin: { condition: (data) => Boolean(data.avatar) },
     },
     {
       name: 'showOnHome',
-      label: 'Нүүр хуудсанд харуулах',
+      label: 'Нүүр хуудсанд бас харуулах',
       type: 'checkbox',
       defaultValue: false,
       index: true,
       admin: {
         position: 'sidebar',
-        description: 'Чагтлаагүй бол нүүр хуудсанд гарахгүй',
+        description: 'Чагтгүй бол зөвхөн барааны хуудсанд гарна',
       },
     },
     integerField({
