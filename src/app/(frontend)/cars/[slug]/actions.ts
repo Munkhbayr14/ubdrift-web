@@ -1,9 +1,7 @@
 'use server'
 
-import config from '@payload-config'
-import { getPayload } from 'payload'
-
 import { errorMessage, log } from '@/lib/log'
+import { loadPayload } from '@/lib/payload'
 import { validateReview, type ReviewErrors } from '@/lib/reviews/schema'
 
 export type SubmitReviewResult =
@@ -27,7 +25,7 @@ export async function submitReview(input: {
     // Спамд амжилттай мэт хариулж, хадгалахгүй
     if (input.website) return { ok: true }
 
-    const payload = await getPayload({ config })
+    const payload = await loadPayload()
     const productId = Number(input.productId) || 0
     const { totalDocs } = await payload.count({
       collection: 'products',

@@ -13,13 +13,14 @@ const headingClass = 'mb-4 text-xs font-bold tracking-[0.2em] text-fg-muted uppe
 
 type FooterProps = {
   shopName: string
+  tagline: string
   logo?: SiteSetting['logo']
   phone?: string | null
   address?: string | null
   socialLinks?: SiteSetting['socialLinks']
 }
 
-export function Footer({ shopName, logo, phone, address, socialLinks }: FooterProps) {
+export function Footer({ shopName, tagline, logo, phone, address, socialLinks }: FooterProps) {
   const year = new Date().getFullYear()
   const hasSocial = Boolean(socialLinks && socialLinks.length > 0)
 
@@ -28,7 +29,7 @@ export function Footer({ shopName, logo, phone, address, socialLinks }: FooterPr
       <Container className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-16">
         <div>
           <Logo shopName={shopName} logo={logo} />
-          <p className="mt-3 max-w-xs text-sm text-fg-muted">RC drift машины онлайн дэлгүүр</p>
+          <p className="mt-3 max-w-xs text-sm text-fg-muted">{tagline}</p>
         </div>
 
         <nav aria-label="Footer цэс">

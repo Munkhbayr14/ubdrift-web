@@ -120,7 +120,7 @@ export const HomePage: GlobalConfig = {
               name: 'link',
               label: 'Товч дарахад очих хуудас',
               defaultValue: '/cars',
-              description: 'Жишээ: /cars эсвэл https://...',
+              pickPage: true,
             }),
           ],
         },

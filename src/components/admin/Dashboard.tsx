@@ -6,10 +6,12 @@ import { formatDateTime, formatMoney, formatPhone } from '@/lib/format'
 import { getDashboardStats } from '@/lib/orders/stats'
 import { nextOrderStep, orderStatusLabel } from '@/lib/orders/status'
 import { getSetupTasks } from '@/lib/setup-tasks'
+import { DEFAULT_SHOP_NAME } from '@/lib/shop-name'
 
 import { confirmFreeDelivery } from './actions'
 import styles from './Dashboard.module.css'
 import { OrderStatusBadge } from './OrderStatusCell'
+import { SiteMap } from './SiteMap'
 
 const WEEKDAYS = ['Ня', 'Да', 'Мя', 'Лх', 'Пү', 'Ба', 'Бя']
 const UB_OFFSET_MS = 8 * 60 * 60 * 1000
@@ -20,10 +22,15 @@ const weekday = (date: Date) => WEEKDAYS[new Date(date.getTime() + UB_OFFSET_MS)
 const statusHref = (status: string) =>
   `/admin/collections/orders?where[or][0][and][0][status][equals]=${status}`
 
-/** Admin-ы нүүр: одоо юу хийх вэ (захиалга), дутуу тохиргоо, борлуулалт, дуусаж буй машин. */
+/** Admin-ы нүүр: одоо юу хийх вэ (захиалга), дутуу тохиргоо, сайтаа өөрчлөх зураглал, борлуулалт. */
 export async function Dashboard({ payload, user }: ServerProps) {
   if (!user) return null
-  const [stats, setup] = await Promise.all([getDashboardStats(payload), getSetupTasks(payload)])
+  const [stats, setup, settings] = await Promise.all([
+    getDashboardStats(payload),
+    getSetupTasks(payload),
+    payload.findGlobal({ slug: 'site-settings', depth: 0, select: { shopName: true } }),
+  ])
+  const shopName = settings.shopName || DEFAULT_SHOP_NAME
   const doneCount = setup.filter((task) => task.done).length
   const maxSales = Math.max(1, ...stats.sales.map((day) => day.total))
 
@@ -125,6 +132,8 @@ export async function Dashboard({ payload, user }: ServerProps) {
           </Link>
         ) : null}
       </section>
+
+      <SiteMap shopName={shopName} />
 
       <div className={styles.columns}>
         <section>

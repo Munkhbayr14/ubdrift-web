@@ -1,7 +1,5 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { connection } from 'next/server'
-import { getPayload } from 'payload'
 import { cache } from 'react'
 
 import { isActiveNow } from '@/fields/activeWindow'
@@ -9,6 +7,7 @@ import type { Category, Product } from '@/payload-types'
 
 import type { CatalogItem } from './catalog-query'
 import { toStoreImage, type StoreImage } from './media'
+import { loadPayload } from './payload'
 import { resolveProductPrice, type PricingDiscount } from './pricing'
 import { STOREFRONT_REVALIDATE_SECONDS, STOREFRONT_TAG } from './revalidate'
 import { visibleScale } from './scale'
@@ -45,7 +44,7 @@ export function asCategory(value: number | Category | null | undefined): Categor
 
 const loadCatalog = unstable_cache(
   async () => {
-    const payload = await getPayload({ config })
+    const payload = await loadPayload()
     const [products, categories, discounts] = await Promise.all([
       payload.find({
         collection: 'products',
@@ -140,7 +139,7 @@ function withPrice(product: CachedProduct, discounts: readonly PricingDiscount[]
 
 const loadProduct = unstable_cache(
   async (id: number): Promise<Product | null> => {
-    const payload = await getPayload({ config })
+    const payload = await loadPayload()
     const { docs } = await payload.find({
       collection: 'products',
       where: { and: [{ id: { equals: id } }, { status: { equals: 'published' } }] },
@@ -167,7 +166,7 @@ export const getProductBySlug = cache(async (slug: string) => {
 /** Тухайн барааны сэтгэгдлүүд (admin-ий сайтад гаргасан бүгд, showOnHome-оос үл хамаарна) */
 export const getProductTestimonials = unstable_cache(
   async (productId: number) => {
-    const payload = await getPayload({ config })
+    const payload = await loadPayload()
     const { docs } = await payload.find({
       collection: 'testimonials',
       where: { product: { equals: productId }, status: { equals: 'published' } },

@@ -4,6 +4,7 @@ import * as migration_20261212_030509_order_qpay_invoice from './20261212_030509
 import * as migration_20261212_161902_home_page from './20261212_161902_home_page';
 import * as migration_20261214_051932_order_email_restock from './20261214_051932_order_email_restock';
 import * as migration_20261214_123622_testimonial_status from './20261214_123622_testimonial_status';
+import * as migration_20261222_041841_site_tagline from './20261222_041841_site_tagline';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261214_123622_testimonial_status.up,
     down: migration_20261214_123622_testimonial_status.down,
-    name: '20261214_123622_testimonial_status'
+    name: '20261214_123622_testimonial_status',
+  },
+  {
+    up: migration_20261222_041841_site_tagline.up,
+    down: migration_20261222_041841_site_tagline.down,
+    name: '20261222_041841_site_tagline'
   },
 ];

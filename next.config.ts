@@ -11,6 +11,14 @@ const SHOPIFY_REDIRECTS = [
   { source: '/pages/contact', destination: '/contact' },
 ]
 
+/** Өөр сайт admin, төлбөрийн хуудсыг далд цонхонд нээж товч даруулахаас сэргийлнэ */
+const SECURITY_HEADERS = [
+  // "Нүүр хуудас угсрах" дэлгэц /preview-г өөрийн iframe-д нээдэг тул DENY биш
+  { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+  { key: 'X-Content-Type-Options', value: 'nosniff' },
+  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+]
+
 const nextConfig: NextConfig = {
   redirects: async () => SHOPIFY_REDIRECTS.map((rule) => ({ ...rule, statusCode: 301 })),
   images: {
@@ -42,8 +50,10 @@ export default {
   ...payloadConfig,
   // Payload бүх хуудсанд Critical-CH header нэмдэг тул Chrome эхний зочилтод хуудсыг хоёр удаа
   // ачаалдаг (LCP +0.6с). Энэ нь зөвхөн admin-ы light/dark горимд хэрэгтэй.
-  headers: async () =>
-    ((await payloadConfig.headers?.()) ?? []).map((rule) =>
+  headers: async () => [
+    ...((await payloadConfig.headers?.()) ?? []).map((rule) =>
       rule.source === '/:path*' ? { ...rule, source: '/admin/:path*' } : rule,
     ),
+    { source: '/:path*', headers: SECURITY_HEADERS },
+  ],
 } satisfies NextConfig

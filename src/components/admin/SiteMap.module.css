@@ -1,0 +1,109 @@
+.intro {
+  margin: -0.5rem 0 1rem;
+  color: var(--admin-muted);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem 2rem;
+  align-items: start;
+}
+
+/* Сайтын хуудсыг дуурайна: ногоон мөр, цагаан толгой, хар баннер, саарал доод хэсэг */
+.page {
+  overflow: hidden;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: var(--style-radius-l);
+}
+
+.layout a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.layout a:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.layout a:focus-visible {
+  outline: var(--accessibility-outline);
+  outline-offset: -4px;
+}
+
+.layout strong {
+  display: block;
+  font-weight: 600;
+}
+
+.layout svg {
+  flex-shrink: 0;
+}
+
+.hint {
+  color: var(--admin-muted);
+}
+
+.layout .announcement {
+  padding-block: 0.5rem;
+  background: var(--admin-accent);
+  color: var(--admin-ink);
+}
+
+.announcement .hint {
+  color: #2f3a12;
+}
+
+.brand {
+  background: var(--theme-elevation-0);
+}
+
+.brand strong {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.layout .banner {
+  min-height: 9rem;
+  background: var(--admin-ink);
+  color: #fff;
+}
+
+.layout .banner:focus-visible {
+  outline-color: var(--admin-accent);
+}
+
+.banner strong {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.banner .hint {
+  color: #c5cad1;
+}
+
+.layout .sections {
+  min-height: 6rem;
+  background: var(--theme-elevation-50);
+}
+
+.footer {
+  border-top: 1px solid var(--theme-elevation-150);
+  background: var(--theme-elevation-100);
+}
+
+.others {
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-l);
+  background: var(--theme-elevation-0);
+}
+
+.others li + li {
+  border-top: 1px solid var(--theme-elevation-100);
+}

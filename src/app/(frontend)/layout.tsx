@@ -8,7 +8,7 @@ import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 import { CartProvider } from '@/lib/cart/context'
 import { DEFAULT_OG_IMAGE } from '@/lib/og-image'
-import { DEFAULT_SHOP_NAME } from '@/lib/shop-name'
+import { DEFAULT_SHOP_NAME, DEFAULT_TAGLINE } from '@/lib/shop-name'
 import { getSiteSettings } from '@/lib/site-settings'
 import { getSiteOrigin } from '@/lib/site-url'
 import { THEME_COLORS, THEME_INIT_SCRIPT } from '@/lib/theme'
@@ -41,7 +41,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // OG зураг, canonical-ийг абсолют URL болгоход хэрэгтэй
     metadataBase: new URL(await getSiteOrigin()),
     title: { default: shopName, template: `%s | ${shopName}` },
-    description: 'RC drift машины онлайн дэлгүүр',
+    description: settings.tagline || DEFAULT_TAGLINE,
     openGraph: {
       siteName: shopName,
       locale: 'mn_MN',
@@ -86,6 +86,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </main>
           <Footer
             shopName={shopName}
+            tagline={settings.tagline || DEFAULT_TAGLINE}
             logo={settings.logo}
             phone={settings.phone}
             address={settings.address}

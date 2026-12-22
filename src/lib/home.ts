@@ -1,12 +1,11 @@
-import config from '@payload-config'
 import { unstable_cache } from 'next/cache'
 import { connection } from 'next/server'
-import { getPayload } from 'payload'
 
 import { isActiveNow } from '@/fields/activeWindow'
 import type { Banner } from '@/payload-types'
 
 import { asMedia, toStoreImage, type StoreImage } from './media'
+import { loadPayload } from './payload'
 import { STOREFRONT_REVALIDATE_SECONDS, STOREFRONT_TAG } from './revalidate'
 import { toStoreTestimonial } from './testimonials'
 
@@ -57,7 +56,7 @@ function toHeroSlide(banner: Banner): HeroSlide | null {
 
 const loadHomeContent = unstable_cache(
   async () => {
-    const payload = await getPayload({ config })
+    const payload = await loadPayload()
     const [home, banners, testimonials] = await Promise.all([
       payload.findGlobal({ slug: 'home-page', depth: 0 }),
       payload.find({

@@ -400,7 +400,7 @@ export interface Banner {
   subheading?: string | null;
   ctaLabel?: string | null;
   /**
-   * Жишээ: /cars (бүх машин) эсвэл /cars/toyota-ae86
+   * Товчгүй бол энэ хоёрыг хоосон үлдээнэ
    */
   ctaLink?: string | null;
   /**
@@ -420,7 +420,7 @@ export interface Banner {
   createdAt: string;
 }
 /**
- * Хэрэглэгчид барааны хуудаснаас бичнэ. Сэтгэгдлийг нээгээд "Сайтад гаргах" дартал сайтад харагдахгүй.
+ * Хэрэглэгчид барааны хуудаснаас бичнэ. "Сайтад гаргах" дартал сайтад харагдахгүй.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials".
@@ -825,9 +825,6 @@ export interface HomePage {
     | null;
   cta?: {
     label?: string | null;
-    /**
-     * Жишээ: /cars эсвэл https://...
-     */
     link?: string | null;
   };
   updatedAt?: string | null;
@@ -849,12 +846,12 @@ export interface SiteSetting {
    * Сайтын дээд, доод хэсэгт гарна. Арын дэвсгэргүй (transparent) PNG эсвэл SVG тохиромжтой. Хоосон бол дэлгүүрийн нэр гарна.
    */
   logo?: (number | null) | Media;
+  /**
+   * Сайтын доод хэсэг, Google хайлт, Facebook-т хуваалцахад гарна.
+   */
+  tagline?: string | null;
   phone?: string | null;
   address?: string | null;
-  /**
-   * Захиалга төлөгдөх бүрт энэ хаяг руу имэйл очно. Хоосон бол бүх admin хэрэглэгч рүү илгээнэ.
-   */
-  orderEmail?: string | null;
   socialLinks?:
     | {
         platform: 'facebook' | 'instagram' | 'tiktok' | 'youtube';
@@ -865,13 +862,6 @@ export interface SiteSetting {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Сайтын хамгийн дээд талын нарийн мөр. Жишээ: Шинэ жилд 20% хямдрал
-   */
-  announcementBar?: {
-    isActive?: boolean | null;
-    text?: string | null;
-  };
   delivery: {
     mode: 'flat' | 'per_district';
     flatFee?: number | null;
@@ -900,6 +890,17 @@ export interface SiteSetting {
      */
     freeShippingThreshold?: number | null;
   };
+  announcementBar?: {
+    isActive?: boolean | null;
+    /**
+     * Сайтын хамгийн дээд талын нарийн мөр. Жишээ: Шинэ жилд 20% хямдрал
+     */
+    text?: string | null;
+  };
+  /**
+   * Захиалга төлөгдөх бүрт энэ хаяг руу имэйл очно. Хоосон бол бүх admin хэрэглэгч рүү илгээнэ.
+   */
+  orderEmail?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -942,21 +943,15 @@ export interface HomePageSelect<T extends boolean = true> {
 export interface SiteSettingsSelect<T extends boolean = true> {
   shopName?: T;
   logo?: T;
+  tagline?: T;
   phone?: T;
   address?: T;
-  orderEmail?: T;
   socialLinks?:
     | T
     | {
         platform?: T;
         url?: T;
         id?: T;
-      };
-  announcementBar?:
-    | T
-    | {
-        isActive?: T;
-        text?: T;
       };
   delivery?:
     | T
@@ -973,6 +968,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         countrysideFee?: T;
         freeShippingThreshold?: T;
       };
+  announcementBar?:
+    | T
+    | {
+        isActive?: T;
+        text?: T;
+      };
+  orderEmail?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

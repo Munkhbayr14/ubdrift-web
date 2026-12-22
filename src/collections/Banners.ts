@@ -96,7 +96,8 @@ export const Banners: CollectionConfig = {
         linkField({
           name: 'ctaLink',
           label: 'Товч дарахад очих хуудас',
-          description: 'Жишээ: /cars (бүх машин) эсвэл /cars/toyota-ae86',
+          description: 'Товчгүй бол энэ хоёрыг хоосон үлдээнэ',
+          pickPage: true,
         }),
       ],
     },

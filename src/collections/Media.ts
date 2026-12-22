@@ -40,7 +40,14 @@ export const Media: CollectionConfig = {
         collection: 'banners',
         where: (id) => ({ media: { equals: id } }),
         message: (count) =>
-          `Энэ файлыг ${count} баннер ашиглаж байна. Эхлээд баннерын медиаг солино уу.`,
+          `Энэ файлыг ${count} баннер ашиглаж байна. Эхлээд баннерын зураг, видеог солино уу.`,
+      }),
+      // DB зөвшөөрдөг ч машин зураггүй үлдэж, дахин хадгалагдахгүй болно
+      blockDeleteInUse({
+        collection: 'products',
+        where: (id) => ({ images: { equals: id } }),
+        message: (count) =>
+          `Энэ зургийг ${count} машин ашиглаж байна. Эхлээд машины зургийг солино уу.`,
       }),
     ],
   },

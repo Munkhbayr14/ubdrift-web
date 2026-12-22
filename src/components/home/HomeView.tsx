@@ -3,7 +3,7 @@ import { ProductGrid } from '@/components/shop/ProductGrid'
 import { TestimonialCard } from '@/components/shop/TestimonialCard'
 import { getCatalog } from '@/lib/catalog'
 import { getHomeContent } from '@/lib/home'
-import { DEFAULT_SHOP_NAME } from '@/lib/shop-name'
+import { DEFAULT_SHOP_NAME, DEFAULT_TAGLINE } from '@/lib/shop-name'
 import { getSiteSettings } from '@/lib/site-settings'
 
 import { Hero } from './Hero'
@@ -102,7 +102,7 @@ export async function HomeView({ preview = false }: { preview?: boolean }) {
   return (
     <>
       <h1 className="sr-only">
-        {settings.shopName || DEFAULT_SHOP_NAME} — RC drift машины онлайн дэлгүүр
+        {settings.shopName || DEFAULT_SHOP_NAME} — {settings.tagline || DEFAULT_TAGLINE}
       </h1>
       {slides.length > 0 ? <Hero slides={slides} /> : <IntroHero />}
       {preview ? (

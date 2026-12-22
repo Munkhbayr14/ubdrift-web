@@ -1,6 +1,4 @@
-import config from '@payload-config'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
-import { getPayload } from 'payload'
 
 import { IMAGE_WIDTHS } from '@/lib/image-loader'
 import { errorMessage, log } from '@/lib/log'
@@ -9,6 +7,8 @@ import { errorMessage, log } from '@/lib/log'
  * Барааны зургийг дэлгэцэд тохирсон өргөнөөр (WebP). Эх зураг R2-т (media) байна.
  *  - Cloudflare Images (IMAGES binding) зөвхөн эхний удаа жижигсгэнэ; бэлэн хувилбарыг кэш bucket-д
  *    хадгална. Үнэгүй багц: сард 5,000 өөр хувилбар (хэтэрвэл төлбөр гарахгүй, зөвхөн алдаа буцаана).
+ *  - Media нь нийтэд нээлттэй тул R2 түлхүүрийг D1-ээс шууд уншина: зураг бүрт Payload асаахад
+ *    хуудасны зургууд секундээр удааширдаг байсан.
  *  - Ямар ч алдаа гарсан эх зураг руу чиглүүлнэ: сайт зураггүй үлдэхгүй. `next dev`-д үргэлж ингэнэ.
  */
 
@@ -27,23 +27,16 @@ export async function GET(request: Request, { params }: ImageRouteProps) {
   const original = `/api/media/file/${encodeURIComponent(filename)}`
 
   try {
-    const { R2, IMAGES, NEXT_INC_CACHE_R2_BUCKET: cache } = getCloudflareContext().env
+    const { D1, R2, IMAGES, NEXT_INC_CACHE_R2_BUCKET: cache } = getCloudflareContext().env
     if (!IMAGES || !cache) throw new Error('IMAGES эсвэл кэш bucket-ийн binding алга')
 
-    const payload = await getPayload({ config })
-    const { docs } = await payload.find({
-      collection: 'media',
-      where: { filename: { equals: filename } },
-      select: { _objectKey: true },
-      limit: 1,
-      depth: 0,
-      pagination: false,
-      overrideAccess: false,
-    })
-    if (!docs[0]) return new Response('Not found', { status: 404 })
+    const media = await D1.prepare('SELECT _objectkey AS folder FROM media WHERE filename = ?')
+      .bind(filename)
+      .first<{ folder: string | null }>()
+    if (!media) return new Response('Not found', { status: 404 })
 
     // Admin-аас upload хийсэн файл бүр R2-т өөрийн давтагдашгүй хавтастай (_objectKey)
-    const objectKey = [docs[0]._objectKey, filename].filter(Boolean).join('/')
+    const objectKey = [media.folder, filename].filter(Boolean).join('/')
     const cacheKey = `img/${objectKey}/${width}.webp`
     const cached = await cache.get(cacheKey)
     if (cached) return imageResponse(cached.body, cached.size)

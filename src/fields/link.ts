@@ -11,17 +11,24 @@ export function linkField(
     required?: boolean
     description?: string
     defaultValue?: string
+    /** Сайтын хуудас, ангилал, машинаас сонгуулна (LinkPickerField). Гадаад холбоост хэрэггүй. */
+    pickPage?: boolean
   },
 ): TextField {
-  const { description, ...rest } = field
+  const { description, pickPage, ...rest } = field
   return {
     ...rest,
     type: 'text',
-    admin: { description },
+    admin: {
+      description,
+      ...(pickPage
+        ? { components: { Field: '@/components/admin/LinkPickerField#LinkPickerField' } }
+        : {}),
+    },
     validate: (value: unknown) => {
       const link = typeof value === 'string' ? value.trim() : ''
       if (!link) return field.required ? 'Холбоос оруулна уу' : true
-      return isSafeLink(link) ? true : 'Холбоос "/" эсвэл "https://"-ээр эхлэх ёстой'
+      return isSafeLink(link) ? true : 'Хаяг https://-ээр эхэлнэ'
     },
   } as TextField
 }

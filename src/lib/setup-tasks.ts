@@ -1,5 +1,7 @@
 import type { Payload } from 'payload'
 
+import { SETTINGS_LINKS } from './admin-links'
+
 /** "Хүргэлт үнэгүй" гэж баталсныг хадгалах Payload preference (components/admin/actions.ts) */
 export const FREE_DELIVERY_CONFIRMED = 'free-delivery-confirmed'
 
@@ -23,7 +25,6 @@ export async function getSetupTasks(payload: Payload): Promise<SetupTask[]> {
     }),
   ])
   const { delivery } = settings
-  const settingsHref = '/admin/globals/site-settings'
 
   return [
     {
@@ -44,14 +45,14 @@ export async function getSetupTasks(payload: Payload): Promise<SetupTask[]> {
       id: 'contact',
       label: 'Утас, хаягаа оруулах',
       hint: 'Захиалагч холбогдох утас сайтын доод хэсэгт гарна',
-      href: settingsHref,
+      href: SETTINGS_LINKS.contact,
       done: Boolean(settings.phone && settings.address),
     },
     {
       id: 'delivery',
       label: 'Хүргэлтийн үнэ тохируулах',
       hint: 'Одоогоор 0₮: захиалагчид хүргэлт үнэгүй гэж харагдана',
-      href: settingsHref,
+      href: SETTINGS_LINKS.delivery,
       done: Boolean(
         delivery?.flatFee ||
         delivery?.countrysideFee ||
@@ -63,7 +64,7 @@ export async function getSetupTasks(payload: Payload): Promise<SetupTask[]> {
       id: 'email',
       label: 'Захиалгын мэдэгдэл авах имэйл',
       hint: 'Захиалга төлөгдөх бүрт энэ хаяг руу мэдэгдэнэ',
-      href: settingsHref,
+      href: SETTINGS_LINKS.email,
       done: Boolean(settings.orderEmail),
     },
   ]
