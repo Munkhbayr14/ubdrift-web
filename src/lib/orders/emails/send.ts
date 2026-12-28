@@ -27,7 +27,7 @@ async function adminRecipients(payload: Payload, orderEmail: string | null | und
  */
 export async function sendPaidEmails(payload: Payload, order: Order): Promise<void> {
   if (!isEmailConfigured()) {
-    log('warn', 'orders.email', 'BREVO_API_KEY, EMAIL_FROM тохируулаагүй тул имэйл илгээсэнгүй', {
+    log('warn', 'orders.email', 'GMAIL_USER, GMAIL_APP_PASSWORD тохируулаагүй тул имэйл илгээсэнгүй', {
       orderNumber: order.orderNumber,
     })
     return

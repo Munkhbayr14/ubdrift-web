@@ -1,44 +1,35 @@
+import { connect } from 'node:tls'
+
+import { buildMessage, type Email } from './message'
+import { deliver } from './smtp'
+
 /*
- * Имэйл илгээх (Brevo Transactional Email API) — ЗӨВХӨН server талд.
- * Тохиргоо: BREVO_API_KEY, EMAIL_FROM (Brevo дээр баталгаажуулсан илгээгч), wrangler secret.
- * Log-д хүлээн авагчийн хаяг, агуулга бичихгүй.
+ * Имэйлийг дэлгүүрийн Gmail хаягаас шууд илгээнэ — ЗӨВХӨН server талд.
+ * Тохиргоо: GMAIL_USER, GMAIL_APP_PASSWORD (Google-ийн "App password"), wrangler secret.
+ * Workers node:tls-ийг дэмждэг, 465 порт нээлттэй (25 нь хаалттай).
  */
 
-const ENDPOINT = 'https://api.brevo.com/v3/smtp/email'
-const REQUEST_TIMEOUT_MS = 10_000
-
-export type Email = {
-  to: string[]
-  /** Хүлээн авагч "Reply" дарахад очих хаяг */
-  replyTo?: string
-  senderName: string
-  subject: string
-  html: string
-}
+const HOST = 'smtp.gmail.com'
+const PORT = 465
+const TIMEOUT_MS = 15_000
 
 export function isEmailConfigured(): boolean {
-  return Boolean(process.env.BREVO_API_KEY && process.env.EMAIL_FROM)
+  return Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD)
 }
 
-export async function sendEmail({ to, replyTo, senderName, subject, html }: Email): Promise<void> {
-  const response = await fetch(ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'api-key': process.env.BREVO_API_KEY ?? '',
-      'content-type': 'application/json',
-      accept: 'application/json',
-    },
-    body: JSON.stringify({
-      sender: { name: senderName, email: process.env.EMAIL_FROM },
-      to: to.map((email) => ({ email })),
-      replyTo: replyTo ? { email: replyTo } : undefined,
-      subject,
-      htmlContent: html,
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  })
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { code?: unknown } | null
-    throw new Error(`Brevo ${response.status}${body?.code ? ` (${String(body.code)})` : ''}`)
+export async function sendEmail(email: Email): Promise<void> {
+  const user = process.env.GMAIL_USER ?? ''
+  const password = process.env.GMAIL_APP_PASSWORD ?? ''
+  const message = buildMessage(user, email)
+
+  const socket = connect({ host: HOST, port: PORT, servername: HOST })
+  // Имэйл явсны дараа холболт тасрахад баригдаагүй алдаа үүсэхгүй. Дундуур нь тасарвал deliver шиднэ.
+  socket.on('error', () => {})
+  const timer = setTimeout(() => socket.destroy(new Error('SMTP: хугацаа хэтэрлээ')), TIMEOUT_MS)
+  try {
+    await deliver(socket, { user, password, to: email.to, message })
+  } finally {
+    clearTimeout(timer)
+    socket.end()
   }
 }

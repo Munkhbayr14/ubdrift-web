@@ -103,15 +103,16 @@ Admin-ы өнгө, хэмжээ `src/app/(payload)/custom.scss`-д, зүүн ц�
 - Цуцалсан захиалгад QPay мөнгө орвол төлөв нь солигдохгүй: тэмдэглэлд нь бичигдэж, admin-д имэйл очно.
 - Хүргэгдсэн, цуцалсан, төлөөгүй захиалгыг л устгаж болно.
 
-## Имэйл (Brevo)
+## Имэйл (Gmail)
 
-1. <https://www.brevo.com> дээр бүртгүүлнэ (үнэгүй багц: өдөрт 300 имэйл).
-2. Senders, Domains & Dedicated IPs → Senders дээр илгээгчийн хаягаа нэмж баталгаажуулна.
-3. SMTP & API → API Keys дээр түлхүүр үүсгэнэ.
-4. `pnpm wrangler secret put BREVO_API_KEY`, `pnpm wrangler secret put EMAIL_FROM` (баталгаажуулсан хаяг).
+Имэйлийг дэлгүүрийн Gmail хаягаас шууд илгээнэ (`src/lib/email`, SMTP). Гуравдагч үйлчилгээ, нэмэлт сан ашиглаагүй.
 
-Хоёулаа хоосон бол имэйл илгээхгүй, захиалга хэвийн явна. Өөрийн домэйнгүй (gmail.com г.м.) илгээгчийн имэйл Spam руу
-орж болзошгүй: домэйн авмагц Brevo → Domains дээр DNS бичлэгээр (DKIM, DMARC) баталгаажуулж `EMAIL_FROM`-оо солино.
+1. Google Account → Security → **2-Step Verification**-ийг асаана.
+2. <https://myaccount.google.com/apppasswords> дээр шинэ App password үүсгэнэ (16 үсэг, зайгүй оруулна).
+3. `pnpm wrangler secret put GMAIL_USER` (бүтэн Gmail хаяг), `pnpm wrangler secret put GMAIL_APP_PASSWORD`.
+
+Хоёулаа хоосон бол имэйл илгээхгүй, захиалга хэвийн явна. Үнэгүй Gmail өдөрт ойролцоогоор 500 имэйл илгээнэ.
+Google-ийн нууц үгээ солиход App password хүчингүй болдог: шинээр үүсгэж secret-ээ солино.
 
 ## Media ба upload
 
@@ -139,8 +140,8 @@ pnpm wrangler secret put QPAY_BASE_URL         # sandbox: https://merchant-sandb
 pnpm wrangler secret put QPAY_INVOICE_CODE
 pnpm wrangler secret put QPAY_CALLBACK_URL     # https://<домэйн>/api/qpay/callback
 pnpm wrangler secret put QPAY_CALLBACK_SECRET  # openssl rand -hex 32
-pnpm wrangler secret put BREVO_API_KEY
-pnpm wrangler secret put EMAIL_FROM
+pnpm wrangler secret put GMAIL_USER
+pnpm wrangler secret put GMAIL_APP_PASSWORD
 ```
 
 QPay нь callback-ийг интернэтээс дууддаг тул локал сервер рүү ирэхгүй. Төлбөрийн хуудас төлөвөө тогтмол асууж,
@@ -212,7 +213,7 @@ GitHub руу push хийхэд Cloudflare Workers Builds app-ыг өөрөө de
 Deploy-оос өмнө:
 
 - [ ] `pnpm run deploy:database`: remote D1 migration
-- [ ] `pnpm wrangler secret list`: `PAYLOAD_SECRET`, `QPAY_*` (6), `BREVO_API_KEY`, `EMAIL_FROM` бүгд байгаа
+- [ ] `pnpm wrangler secret list`: `PAYLOAD_SECRET`, `QPAY_*` (6), `GMAIL_USER`, `GMAIL_APP_PASSWORD` бүгд байгаа
 - [ ] QPay **production** эрх: `QPAY_BASE_URL=https://merchant.qpay.mn`, production `QPAY_USERNAME`, `QPAY_PASSWORD`, `QPAY_INVOICE_CODE`
 
 Домэйн:
@@ -220,7 +221,6 @@ Deploy-оос өмнө:
 - [ ] Домэйны DNS-ийг Cloudflare руу шилжүүлж, Workers & Pages → ubdrift-web → Settings → Domains & Routes дээр нэмнэ
 - [ ] `wrangler.jsonc` → `vars.SITE_URL`-ыг шинэ домэйн болгоно
 - [ ] `QPAY_CALLBACK_URL=https://<домэйн>/api/qpay/callback`
-- [ ] Brevo дээр домэйноо баталгаажуулж `EMAIL_FROM`-оо солино
 - [ ] Google Search Console-д домэйноо нэмж `/sitemap.xml`-ээ илгээнэ
 
 Хамгаалалт:
