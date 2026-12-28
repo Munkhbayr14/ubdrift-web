@@ -1,13 +1,14 @@
 /*
- * Захиалгын дугаар: RC-YYMMDD-XXXX (огноо Asia/Ulaanbaatar).
- * XXXX — андуурагдах тэмдэгтгүй (0/O, 1/I) 32 тэмдэгтээс санамсаргүй: өдөрт ~1 сая хувилбар,
- * тул дугаарыг таах нь хэцүү (төлбөрийн/амжилтын хуудасны холбоос нь дугаар дээр суурилна).
+ * Захиалгын дугаар: RC-YYMMDD-XXXXXX (огноо Asia/Ulaanbaatar).
+ * XXXXXX — андуурагдах тэмдэгтгүй (0/O, 1/I) 32 тэмдэгтээс санамсаргүй: өдөрт ~1 тэрбум хувилбар.
+ * Төлбөрийн/амжилтын хуудсыг дугаараар нь нээдэг тул таах боломжгүй байх ёстой.
  */
 
 const ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
-const SUFFIX_LENGTH = 4
+const SUFFIX_LENGTH = 6
 
-export const ORDER_NUMBER_PATTERN = /^RC-\d{6}-[2-9A-HJ-NP-Z]{4}$/
+/** 2026.12.28-наас өмнөх захиалгууд 4 тэмдэгттэй */
+export const ORDER_NUMBER_PATTERN = /^RC-\d{6}-(?:[2-9A-HJ-NP-Z]{4}|[2-9A-HJ-NP-Z]{6})$/
 
 export function isOrderNumber(value: string): boolean {
   return ORDER_NUMBER_PATTERN.test(value)

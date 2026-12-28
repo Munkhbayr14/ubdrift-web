@@ -41,6 +41,15 @@
 	"images": {
 		"binding": "IMAGES",
 	},
+	// Нэг IP-ээс минутад 20 захиалга/сэтгэгдэл/лавлагаа (src/lib/rate-limit.ts). Гар утасны сүлжээнд
+	// олон хүн нэг IP хуваалцдаг тул үүнээс бага болгож болохгүй.
+	"ratelimits": [
+		{
+			"name": "FORM_LIMITER",
+			"namespace_id": "1001",
+			"simple": { "limit": 20, "period": 60 },
+		},
+	],
 	"services": [
 		// The service should match the "name" of your worker
 		// {

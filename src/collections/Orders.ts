@@ -2,7 +2,7 @@ import type { CollectionBeforeValidateHook, CollectionConfig, Field } from 'payl
 
 import { isAdmin, isAdminField, nobody, nobodyField } from '@/access'
 import { integerField } from '@/fields/integer'
-import { applyStatusChange, guardStatusChange } from '@/hooks/orderStatusChange'
+import { applyStatusChange, guardOrderDelete, guardStatusChange } from '@/hooks/orderStatusChange'
 import { UB_DISTRICTS } from '@/lib/districts'
 import { generateOrderNumber } from '@/lib/orders/number'
 import { ORDER_STATUSES } from '@/lib/orders/status'
@@ -58,6 +58,7 @@ export const Orders: CollectionConfig = {
     beforeValidate: [assignOrderNumber],
     beforeChange: [guardStatusChange],
     afterChange: [applyStatusChange],
+    beforeDelete: [guardOrderDelete],
   },
   fields: [
     {

@@ -9,6 +9,7 @@ interface __BaseEnv_CloudflareEnv {
   IMAGES: ImagesBinding
   ASSETS: Fetcher
   SITE_URL: string
+  FORM_LIMITER: RateLimit
 }
 declare namespace Cloudflare {
   interface Env extends __BaseEnv_CloudflareEnv {}

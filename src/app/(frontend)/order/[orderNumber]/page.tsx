@@ -11,6 +11,7 @@ import { formatDateTime, formatMoney } from '@/lib/format'
 import { deliveryMethodLabel } from '@/lib/orders/delivery'
 import { findOrderByNumber } from '@/lib/orders/find'
 import { normalizePhone } from '@/lib/phone'
+import { isRateLimited, RATE_LIMIT_MESSAGE } from '@/lib/rate-limit'
 
 export const metadata: Metadata = {
   title: 'Захиалгын төлөв',
@@ -26,15 +27,18 @@ type OrderPageProps = {
 
 /**
  * Захиалгын төлөв шалгах. Утас таарвал л харуулна; дугаар буруу, утас таараагүй хоёрт ижил хариу
- * өгнө (захиалга байгаа эсэхийг таах боломжгүй). Нэр, хаягийг энд гаргахгүй.
+ * өгнө (захиалга байгаа эсэхийг таах боломжгүй). Нэр, хаягийг энд гаргахгүй. Утасны дугаарыг
+ * дараалан туршихаас оролдлогын тоог хязгаарлана.
  */
 export default async function OrderStatusPage({ params, searchParams }: OrderPageProps) {
   const [{ orderNumber }, query] = await Promise.all([params, searchParams])
   const phone = typeof query.phone === 'string' ? normalizePhone(query.phone) : ''
 
-  const found = phone
-    ? await findOrderByNumber(await getPayload({ config }), orderNumber.toUpperCase())
-    : null
+  const limited = phone !== '' && (await isRateLimited('order-lookup'))
+  const found =
+    phone && !limited
+      ? await findOrderByNumber(await getPayload({ config }), orderNumber.toUpperCase())
+      : null
   const order = found?.customer.phone === phone ? found : null
 
   return (
@@ -101,7 +105,13 @@ export default async function OrderStatusPage({ params, searchParams }: OrderPag
               maxLength={12}
               placeholder="9911 2233"
               defaultValue={phone}
-              error={phone ? 'Захиалга олдсонгүй. Захиалгын дугаар, утсаа шалгана уу.' : undefined}
+              error={
+                limited
+                  ? RATE_LIMIT_MESSAGE
+                  : phone
+                    ? 'Захиалга олдсонгүй. Захиалгын дугаар, утсаа шалгана уу.'
+                    : undefined
+              }
             />
             <Button type="submit" size="lg">
               Төлөв харах

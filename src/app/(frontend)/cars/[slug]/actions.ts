@@ -2,6 +2,7 @@
 
 import { errorMessage, log } from '@/lib/log'
 import { loadPayload } from '@/lib/payload'
+import { isRateLimited, RATE_LIMIT_MESSAGE } from '@/lib/rate-limit'
 import { validateReview, type ReviewErrors } from '@/lib/reviews/schema'
 
 export type SubmitReviewResult =
@@ -24,6 +25,7 @@ export async function submitReview(input: {
     if (!checked.ok) return checked
     // Спамд амжилттай мэт хариулж, хадгалахгүй
     if (input.website) return { ok: true }
+    if (await isRateLimited('review')) return { ok: false, message: RATE_LIMIT_MESSAGE }
 
     const payload = await loadPayload()
     const productId = Number(input.productId) || 0

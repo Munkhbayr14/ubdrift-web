@@ -135,3 +135,32 @@ export function adminPaidEmail({ order, shopName, origin }: PaidEmailInput): Ema
     ),
   }
 }
+
+/** Дэлгүүрт: төлбөр хүлээгээгүй захиалгад мөнгө орсон, буцаах эсэхийг хүн шийднэ */
+export function adminExtraPaymentEmail({
+  order,
+  shopName,
+  origin,
+  paidAmount,
+}: Pick<PaidEmailInput, 'order' | 'shopName' | 'origin'> & { paidAmount: number }): EmailContent {
+  const isCancelled = order.status === 'cancelled'
+  return {
+    subject: `Анхаар: ${order.orderNumber} захиалгад ${formatMoney(paidAmount)} орлоо`,
+    html: page(
+      shopName,
+      isCancelled ? 'Цуцалсан захиалгад төлбөр орлоо' : 'Захиалга давхар төлөгдсөн байж магадгүй',
+      `<p style="margin:0 0 24px">${
+        isCancelled
+          ? 'Захиалагчтай холбогдож мөнгийг нь буцаана уу.'
+          : 'Та энэ захиалгыг гараар төлөгдсөн болгосон. Дараа нь QPay-ээр бас мөнгө орлоо. Давхар төлсөн бол буцаана уу.'
+      }</p>` +
+        details([
+          ['Захиалгын дугаар', order.orderNumber],
+          ['QPay-ээр орсон', formatMoney(paidAmount)],
+          ['Нэр', order.customer.name],
+          ['Утас', formatPhone(order.customer.phone)],
+        ]) +
+        button('Admin дээр нээх', `${origin}/admin/collections/orders/${order.id}`),
+    ),
+  }
+}

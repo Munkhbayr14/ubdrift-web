@@ -7,7 +7,7 @@ import { errorMessage, log } from '../log'
 import { revalidateStorefront } from '../revalidate'
 
 /*
- * Захиалгын бараануудын үлдэгдэл. Хасах, буцаахыг нэг атомик UPDATE-ээр хийнэ: Payload-ийн
+ * Захиалгын бараануудын үлдэгдэл. Хасах, буцаахыг атомик UPDATE-ээр хийнэ: Payload-ийн
  * update нь унших→бичих хоёр алхамтай тул зэрэг орсон захиалгууд бие биеэ дарж болзошгүй.
  */
 
@@ -25,23 +25,38 @@ function quantityByProduct(order: StockOrder): Map<number, number> {
   return quantities
 }
 
-async function changeStock(payload: Payload, quantities: Map<number, number>, sign: 1 | -1) {
+type StockRow = { id: number; title: string; stock: number }
+
+/** @returns бараанууд өөрчлөхийн ӨМНӨХ үлдэгдэлтэйгээ */
+async function changeStock(
+  payload: Payload,
+  quantities: Map<number, number>,
+  sign: 1 | -1,
+): Promise<StockRow[]> {
+  const d1 = (payload.db as unknown as { client: D1Database }).client
   const ids = [...quantities.keys()]
-  const cases = sql.join(
-    ids.map((id) => sql`WHEN ${id} THEN ${sign * quantities.get(id)!}`),
-    sql` `,
-  )
-  await drizzle(payload).run(sql`
-    UPDATE products
-    SET stock = MAX(stock + CASE id ${cases} ELSE 0 END, 0), updated_at = ${new Date().toISOString()}
-    WHERE id IN (${sql.join(ids, sql`, `)})
-  `)
+  const now = new Date().toISOString()
+  // batch = нэг transaction: сүүлчийн барааг зэрэг авсан хоёр захиалгын хоёр дахь нь 0-ийг харна.
+  // Drizzle-ийн batch нь D1 дээр параметртэй түүхий SQL-ийг дэмждэггүй тул D1-ийг шууд дуудна.
+  const [before] = await d1.batch<StockRow>([
+    d1
+      .prepare(
+        `SELECT id, title, stock FROM products WHERE id IN (${ids.map(() => '?').join(', ')})`,
+      )
+      .bind(...ids),
+    ...ids.map((id) =>
+      d1
+        .prepare('UPDATE products SET stock = MAX(stock + ?, 0), updated_at = ? WHERE id = ?')
+        .bind(sign * quantities.get(id)!, now, id),
+    ),
+  ])
   // Шууд SQL нь Payload hook дууддаггүй тул каталогийн үлдэгдлийг энд шинэчилнэ
   revalidateStorefront()
+  return before.results
 }
 
 /** Admin-ий өмнөх тэмдэглэлийг дарахгүй, доор нь нэмнэ */
-async function addAdminNote(payload: Payload, order: StockOrder, note: string) {
+export async function addAdminNote(payload: Payload, order: Pick<Order, 'id'>, note: string) {
   await drizzle(payload).run(sql`
     UPDATE orders
     SET admin_note = CASE
@@ -56,15 +71,7 @@ async function addAdminNote(payload: Payload, order: StockOrder, note: string) {
 export async function deductStock(payload: Payload, order: StockOrder): Promise<void> {
   const quantities = quantityByProduct(order)
   try {
-    const { docs: before } = await payload.find({
-      collection: 'products',
-      where: { id: { in: [...quantities.keys()] } },
-      select: { title: true, stock: true },
-      depth: 0,
-      pagination: false,
-      overrideAccess: true,
-    })
-    await changeStock(payload, quantities, -1)
+    const before = await changeStock(payload, quantities, -1)
 
     const shortages = before
       .filter((product) => product.stock < quantities.get(product.id)!)
@@ -88,6 +95,11 @@ export async function deductStock(payload: Payload, order: StockOrder): Promise<
       orderNumber: order.orderNumber,
       error: errorMessage(error),
     })
+    await addAdminNote(
+      payload,
+      order,
+      'Үлдэгдлийг хасаж чадсангүй. Машинуудын үлдэгдлийг гараар засна уу.',
+    ).catch(() => {})
   }
 }
 

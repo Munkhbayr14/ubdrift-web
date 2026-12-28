@@ -65,6 +65,7 @@ Dev горимд Payload DB schema-г автоматаар push хийнэ (migr
 | `NEXT_INC_CACHE_R2_BUCKET` | R2 bucket     | `ubdrift-cache`     | Дэлгүүрийн data cache-ийн утгууд (OpenNext)                                                          |
 | `NEXT_TAG_CACHE_D1`        | D1 database   | `ubdrift-web`       | Кэш шинэчлэх тэмдэглэл (`revalidations` хүснэгт, deploy өөрөө үүсгэнэ)                               |
 | `IMAGES`                   | Images        | —                   | Зургийг дэлгэцэд тохируулж жижигсгэх (`src/app/img`). Бэлэн хувилбарууд `ubdrift-cache` → `img/`     |
+| `FORM_LIMITER`             | Rate limit    | —                   | Нэг IP-ээс минутад 20 захиалга, сэтгэгдэл, төлөв шалгалт (`src/lib/rate-limit.ts`)                   |
 
 `vars.SITE_URL` нь сайтын үндсэн хаяг: canonical, sitemap, OG зураг, имэйлийн холбоосонд орно. Домэйн солиход засна.
 
@@ -99,6 +100,8 @@ Admin-ы өнгө, хэмжээ `src/app/(payload)/custom.scss`-д, зүүн ц�
   **Мөнгө буцаалт автомат биш**, QPay merchant эсвэл банкаар өөрөө хийнэ.
 - Захиалга доторх "Хэвлэх" товч хүргэлтийн A4 хуудас нээнэ (`/print/orders/<id>`, зөвхөн admin).
 - Захиалагч төлвөө `/order/<дугаар>` дээр утсаараа шалгана.
+- Цуцалсан захиалгад QPay мөнгө орвол төлөв нь солигдохгүй: тэмдэглэлд нь бичигдэж, admin-д имэйл очно.
+- Хүргэгдсэн, цуцалсан, төлөөгүй захиалгыг л устгаж болно.
 
 ## Имэйл (Brevo)
 

@@ -1,3 +1,4 @@
+import { sql } from '@payloadcms/db-d1-sqlite'
 import type { Payload } from 'payload'
 
 import type { Order } from '@/payload-types'
@@ -7,6 +8,7 @@ import { cancelInvoice, createInvoice, type QPayDeeplink } from '../qpay/client'
 import { DEFAULT_SHOP_NAME } from '../shop-name'
 import { findOrderByNumber } from './find'
 import { settleOrderPayment } from './settle'
+import { drizzle } from './stock'
 
 /** QPay invoice өөрөө хугацаагүй тул төлбөрийн хуудсанд бид өөрсдөө 30 минут гэж үзнэ */
 export const INVOICE_TTL_MS = 30 * 60 * 1000
@@ -32,11 +34,15 @@ export function isInvoiceExpired(invoice: StoredInvoice, now = Date.now()): bool
   return new Date(invoice.expiresAt).getTime() <= now
 }
 
-/** QPay-д invoice үүсгээд захиалгад хадгална. sender_invoice_no = захиалгын дугаар. */
+/**
+ * QPay-д invoice үүсгээд захиалгад хадгална. sender_invoice_no = захиалгын дугаар.
+ * Энэ зуур өөр цонх invoice үүсгэсэн эсвэл admin захиалгыг цуцалсан бол шинийг нь хаана: захиалга
+ * зөвхөн НЭГ invoice-ийг мэддэг тул нөгөөгөөр нь төлсөн мөнгө олдохгүй болно.
+ */
 export async function issueInvoice(
   payload: Payload,
-  order: Pick<Order, 'id' | 'orderNumber' | 'total'>,
-): Promise<StoredInvoice> {
+  order: Pick<Order, 'id' | 'orderNumber' | 'total' | 'qpayInvoiceId'>,
+): Promise<void> {
   const settings = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
   const invoice = await createInvoice({
     senderInvoiceNo: order.orderNumber,
@@ -54,13 +60,15 @@ export async function issueInvoice(
     issuedAt: new Date(now).toISOString(),
     expiresAt: new Date(now + INVOICE_TTL_MS).toISOString(),
   }
-  await payload.update({
-    collection: 'orders',
-    id: order.id,
-    data: { qpayInvoiceId: invoice.invoiceId, qpayInvoice: stored },
-    overrideAccess: true,
-  })
-  return stored
+  const saved = await drizzle(payload).all<{ id: number }>(sql`
+    UPDATE orders
+    SET qpay_invoice_id = ${invoice.invoiceId}, qpay_invoice = ${JSON.stringify(stored)},
+      updated_at = ${stored.issuedAt}
+    WHERE id = ${order.id} AND status = 'pending_payment'
+      AND qpay_invoice_id IS ${order.qpayInvoiceId ?? null}
+    RETURNING id
+  `)
+  if (saved.length === 0) await cancelInvoice(invoice.invoiceId)
 }
 
 export type RenewResult = { ok: true; status: Order['status'] } | { ok: false; message: string }

@@ -2,11 +2,12 @@ import {
   APIError,
   type CollectionAfterChangeHook,
   type CollectionBeforeChangeHook,
+  type CollectionBeforeDeleteHook,
   type Payload,
 } from 'payload'
 
 import { completePayment, settleOrderPayment } from '@/lib/orders/settle'
-import { statusChangeError } from '@/lib/orders/status'
+import { orderStatusLabel, statusChangeError } from '@/lib/orders/status'
 import { restoreStock } from '@/lib/orders/stock'
 import { cancelInvoice, QPayError } from '@/lib/qpay/client'
 import type { Order } from '@/payload-types'
@@ -29,7 +30,7 @@ function isInvoiceGone(error: unknown): boolean {
 }
 
 /**
- * Төлбөр хүлээж буй захиалгыг гараар цуцлах/төлөгдсөн болгохын өмнө QPay invoice-ийг хаана:
+ * Төлбөр хүлээж буй захиалгыг цуцлах, төлөгдсөн болгох, устгахын өмнө QPay invoice-ийг хаана:
  * эс бөгөөс захиалагч хуучин QR-аар (дахин) төлж болно.
  */
 async function closeInvoice(payload: Payload, order: Order) {
@@ -91,4 +92,15 @@ export const applyStatusChange: CollectionAfterChangeHook<Order> = async ({
     req,
   })
   return { ...doc, adminNote }
+}
+
+/** Мөнгө нь орсон, хүргээгүй захиалга алга болохоос, устгасан захиалгад төлбөр орохоос сэргийлнэ. */
+export const guardOrderDelete: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  const order = await req.payload.findByID({ collection: 'orders', id, depth: 0, req })
+  if (order.status === 'pending_payment') await closeInvoice(req.payload, order)
+  else if (order.status !== 'delivered' && order.status !== 'cancelled') {
+    reject(
+      `${order.orderNumber} захиалга “${orderStatusLabel(order.status)}” төлөвтэй тул устгах боломжгүй. Эхлээд хүргэж дуусгана эсвэл цуцална уу.`,
+    )
+  }
 }

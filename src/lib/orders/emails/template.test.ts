@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { Order } from '@/payload-types'
 
-import { adminPaidEmail, customerPaidEmail } from './template'
+import { adminExtraPaymentEmail, adminPaidEmail, customerPaidEmail } from './template'
 
 const order = {
   id: 7,
@@ -42,6 +42,18 @@ describe('төлбөрийн имэйл', () => {
     expect(html).toContain('bat@example.com')
     expect(html).toContain('2026.12.14 13:44')
     expect(html).toContain('https://ubdrift.mn/admin/collections/orders/7')
+  })
+
+  it('цуцалсан захиалгад мөнгө орвол буцаахыг, бусад үед давхар төлснийг хэлнэ', () => {
+    const extra = { ...input, paidAmount: 2_505_000 }
+    const cancelled = adminExtraPaymentEmail({
+      ...extra,
+      order: { ...order, status: 'cancelled' } as Order,
+    })
+    expect(cancelled.subject).toBe('Анхаар: RC-261214-ABCD захиалгад 2,505,000₮ орлоо')
+    expect(cancelled.html).toContain('Цуцалсан захиалгад төлбөр орлоо')
+    expect(cancelled.html).not.toContain('<img')
+    expect(adminExtraPaymentEmail(extra).html).toContain('давхар төлөгдсөн')
   })
 
   it('захиалагчийн бичсэн HTML ажиллахгүй', () => {

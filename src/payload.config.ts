@@ -105,6 +105,8 @@ export default buildConfig({
   // Cloudflare Workers PBKDF2-ийг дээд тал нь 100,000 давталттай зөвшөөрнө. Payload-ийн анхдагч
   // 600,000 нь production дээр хэрэглэгч үүсгэх, нэвтрэхэд 500 алдаа өгдөг (локал дээр илрэхгүй).
   auth: { passwordHashIterations: 100000 },
+  // Сайт, admin хоёул ашигладаггүй: нийтэд нээлттэй илүү хаалга үлдээхгүй
+  graphQL: { disable: true },
   collections: [Orders, Products, Categories, Discounts, Banners, Testimonials, Media, Users],
   globals: [HomePage, SiteSettings],
   // `pnpm seed`: local DB-д жишээ өгөгдөл (src/seed). Script нь зөвхөн CLI-аас import хийгдэнэ.
